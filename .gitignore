@@ -1,3 +1,4 @@
 .claude/
 _*.html
 __pycache__/
+dist/

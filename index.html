@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- The Wausau Grower v1.80 — a reader tool for Wausau Pilot & Review -->
+<!-- The Wausau Grower v1.81 — a reader tool for Wausau Pilot & Review -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1443,6 +1443,103 @@
   .mini-cal.marks-below .mc-track { margin-bottom: 30px; }
 
   /* ---------- print: one-page fridge calendar ---------- */
+  html.host-sized { overflow-y: hidden; }
+  /* ---------- v1.81: planning season (November–February) ---------- */
+  /* The tool launched in late November, when nothing can be planted. The Calendar leads with a board for picking next
+     year's plants: each pick is a star, so the list is the reader's own calendar, reminders, print and share link. */
+  .plan { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px 28px; align-items: start;
+    background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--ink-1); border-radius: 0 0 12px 12px;
+    padding: 18px 20px; margin: 4px 0 22px; }
+  .plan[hidden] { display: none; }
+  .plan-head { grid-column: 1 / -1; }
+  .plan h3 { font-family: var(--font-head); font-weight: 700; font-size: 22px; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.15; text-wrap: balance; }
+  .plan h3:focus { outline: none; }
+  .plan-sub { font-family: var(--font-serif); font-size: 15.5px; line-height: 1.5; color: var(--ink-2); margin-top: 4px; max-width: 64ch; }
+  .plan-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .plan-tile { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; cursor: pointer; text-align: left;
+    font: inherit; color: var(--ink-1); background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s var(--ease-out); }
+  .plan-tile .plant-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
+  .plan-tile .pt-name { font-family: var(--font-ui); font-size: 13px; font-weight: 600; line-height: 1.2; padding: 6px 8px 7px; border-top: 1px solid var(--border); }
+  .plan-tile .pt-mark { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--card); color: var(--ink-2); border: 1px solid var(--border); font-size: 13px; line-height: 1; }
+  .plan-tile .pt-mark::before { content: '☆'; }
+  .plan-tile[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .plan-tile[aria-pressed="true"] .pt-mark { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .plan-tile[aria-pressed="true"] .pt-mark::before { content: '★'; }
+  .plan-tile:active { transform: scale(0.97); }
+  .plan-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .plan-tile:hover { border-color: var(--accent); } }
+  .plan-more { margin-top: 10px; font-size: 13.5px; }
+  .plan-mine { border-left: 1px solid var(--grid); padding-left: 24px; min-width: 0; }
+  .plan-mine h4 { font-family: var(--font-head); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .pm-empty, .pm-lead { font-family: var(--font-serif); font-size: 15px; line-height: 1.5; color: var(--ink-2); margin-top: 4px; }
+  .pm-lead b { color: var(--ink-1); }
+  .pm-steps { list-style: none; margin: 8px 0 0; padding: 0; }
+  .pm-steps li { display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--grid); font-size: 13.5px; line-height: 1.35; }
+  .pm-d { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pm-w i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; forced-color-adjust: none; }
+  .pm-s { color: var(--ink-2); }
+  .pm-more, .pm-saved { font-size: 13px; color: var(--ink-muted); margin-top: 8px; }
+  .pm-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pm-acts .mbtn { text-decoration: none; display: inline-flex; align-items: center; }
+  .mbtn.pm-main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .pm-print { margin-top: 12px; }
+  .pm-print[hidden] { display: none; }
+  .pm-print label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+  .pm-row { display: flex; gap: 8px; }
+  .pm-row input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 16px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--ink-1); }
+  .pm-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  @media screen and (max-width: 900px) {
+    .plan { grid-template-columns: minmax(0, 1fr); }
+    .plan-mine { border-left: none; padding-left: 0; border-top: 1px solid var(--grid); padding-top: 14px; }
+  }
+  @media screen and (max-width: 720px) {
+    .plan { padding: 14px 14px 16px; margin-bottom: 16px; }
+    .plan h3 { font-size: 19px; }
+    .plan-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .plan-tile .pt-name { padding: 5px 6px 6px; }
+    .plan-tile .pt-mark { width: 22px; height: 22px; top: 4px; right: 4px; }
+  }
+  @media screen and (max-width: 340px) { .plan-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media screen and (pointer: coarse) {
+    .pm-acts .mbtn, .pm-row .mbtn { min-height: 44px; }
+    .plan-more .linkish { display: inline-flex; align-items: center; min-height: 44px; }
+  }
+  /* Road to spring: the off-season's turn in the Frost outlook box, a milestone line from the first frost to the last */
+  .road { list-style: none; margin: 4px 0 2px; padding: 0; }
+  .road li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 7px 0 7px 20px; font-size: 13.5px; line-height: 1.35; }
+  .road li::before { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+  .road li:first-child::before { top: 14px; }
+  .road li:last-child::before { bottom: calc(100% - 14px); }
+  .road li::after { content: ''; position: absolute; left: 0; top: 10px; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; background: var(--card); border: 1.5px solid var(--ink-muted); }
+  .road li.past { color: var(--ink-2); }
+  .road li.past::before { background: var(--accent); }
+  .road li.past::after { background: var(--ink-muted); }
+  .road li.now::after { width: 11px; height: 11px; left: -1px; top: 9px; background: var(--accent); border-color: var(--accent); }
+  .road li.now .rd-what, .road li.end .rd-what { font-weight: 700; }
+  .rd-date { font-weight: 700; white-space: nowrap; margin-right: 4px; }
+  .rd-in { color: var(--ink-muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .road-go { display: inline-block; margin: 6px 0 6px; font-size: 13.5px; font-weight: 600; }
+  @media screen and (pointer: coarse) { .road-go, .wx-status .plan-go { display: inline-flex; align-items: center; min-height: 44px; } }
+  @media (forced-colors: active) { .road li::after { border-color: CanvasText; } .road li.now::after { background: Highlight; } }
+  .front-plan { margin-top: 18px; }
+  .fp-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 620px; margin-bottom: 10px; }
+  .fp-art { display: block; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--card); }
+  .fp-art .plant-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; }
+  .front-plan .plan-go { font-family: var(--font-serif); font-size: 16px; font-weight: 700; }
+  @media screen and (max-width: 720px) { .fp-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } .fp-art:nth-child(n+5) { display: none; } }
+  /* the reader's own calendar on paper: their name for it, the year, and every date under the chart */
+  .print-title, .print-dates { display: none; }
+  @media print {
+    .plan { display: none !important; }
+    body.print-plan #panel-calendar > h2 { display: none; }
+    body.print-plan .print-title { display: block; font-family: var(--font-head); font-weight: 700; font-size: 20px; letter-spacing: 0.02em; text-transform: uppercase; color: #111; }
+    body.print-plan .print-dates { display: block; margin-top: 10px; columns: 2; column-gap: 28px; font-size: 9.5px; line-height: 1.4; color: #111; }
+    .print-dates p { break-inside: avoid; margin: 0 0 3px; }
+  }
+
   @media print {
     @page { size: letter landscape; margin: 8mm; }
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
@@ -1488,6 +1585,13 @@
     .cal-star { color: #9a6a00; }
     .cal-name, .cal-months .rowlab { position: static; box-shadow: none; }
     .upsell { display: none !important; }
+    body.print-plan .cal-row { min-height: 17px; }
+    body.print-plan .cal-track { height: 14px; }
+    body.print-plan .cal-bar { top: 3px; height: 8px; border-radius: 4px; }
+    body.print-plan .cal-name { font-size: 11.5px; }
+    body.print-plan .cal-months { font-size: 10px; }
+    body.print-plan .print-dates { font-size: 11px; line-height: 1.45; margin-top: 14px; }
+    body.print-plan .print-dates p { margin-bottom: 5px; }
   }
 </style>
 </head>
@@ -1547,8 +1651,16 @@
 
   <section id="panel-calendar" class="panel active" role="tabpanel" aria-labelledby="tab-calendar">
     <h2>Wausau Planting Calendar</h2>
+    <div class="print-title" id="print-title"></div>
     <div class="print-note" id="print-note"></div>
     <p class="sub"><span class="t-long">Timing tuned to our ~May 15 last frost and ~Oct 1 first frost. Tap or click a plant’s name or bar for its full guide — the List view spells out every date.</span><span class="t-short">Choose any plant for its full guide.</span></p>
+    <section class="plan" id="plan" aria-labelledby="plan-h" hidden>
+      <div class="plan-head"><h3 id="plan-h"></h3>
+        <p class="plan-sub">Pick what you’ll grow. Your picks become your own calendar, with a reminder when each window opens.</p></div>
+      <div class="plan-pick"><div class="plan-tiles" id="plan-tiles" role="group" aria-labelledby="plan-h"></div>
+        <p class="plan-more"><a class="linkish" href="#guides" tabindex="0" data-plan-act="browse">Browse all <span id="plan-n">84</span> plants&nbsp;<span aria-hidden="true">→</span></a></p></div>
+      <div class="plan-mine" id="plan-mine"></div>
+    </section>
     <div class="filter-row" id="cal-filters">
       <div class="chips" role="group" aria-label="Plants to show">
         <button class="fbtn" data-cat="short" hidden>Now &amp; next</button>
@@ -1579,6 +1691,7 @@
       </div>
       <div class="cal-scroll"><div class="cal-grid" id="cal-grid"></div></div>
     </div>
+    <div class="print-dates" id="print-dates"></div>
   </section>
 
   <section id="panel-guides" class="panel" role="tabpanel" aria-labelledby="tab-guides">
@@ -1671,7 +1784,7 @@
       <div class="fb-tag">Where Locals Look First For News · <a href="https://wausaupilotandreview.com" target="_blank" rel="noopener">wausaupilotandreview.com</a></div>
     </div>
   </div>
-  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.80</span>
+  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.81</span>
 </footer>
 
 <div id="tip"></div>
@@ -1799,6 +1912,8 @@ const PLANTS = [
   { id:'onion', name:'Onions (sets)', latin:'Allium cepa', cat:'veg', diff:1, sun:'Full sun', spacing:'3–4 inches', days:'40–50 as green onions; bulbs in August', water:'1 inch per week, stop when tops fall',
     bars:[ {t:'t', s:[4,25], e:[5,15]}, {t:'h', s:[8,1], e:[9,15]} ], tLabel:'Plant sets', src:'uw umn cornell purdue',
     desc:'Northern gardeners need long-day onion varieties, and Wausau’s long summer days suit them perfectly.',
+    warnTag:'Toxic to pets',
+    warn:'Onions can damage the red blood cells of dogs, cats, and horses that eat them; keep pets out of the bed and the harvest.',
     tip:'Sets are easiest; plant late April. To grow from seed, start indoors in February and set the plants out by mid-May. Bend nothing — when tops fall over on their own in August, cure bulbs in a warm, airy spot for 2–4 weeks, until the necks are tight, before storing.' },
   { id:'pumpkin', name:'Pumpkin', latin:'Cucurbita pepo', cat:'veg', diff:2, sun:'Full sun', spacing:'2–3 ft, rows 4–5 ft', days:'95–110', water:'1–2 inches per week',
     bars:[ {t:'s', s:[5,25], e:[6,5]}, {t:'h', s:[9,15], e:[10,10]} ], src:'uw umn',
@@ -1811,6 +1926,8 @@ const PLANTS = [
   { id:'garlic', name:'Garlic', latin:'Allium sativum', cat:'veg', diff:1, sun:'Full sun', spacing:'4–6 inches, rows 18–30 inches', days:'~9 months (fall to July)', water:'1 inch per week in spring, none while curing',
     bars:[ {t:'t', s:[10,1], e:[10,25]}, {t:'h', s:[7,10], e:[7,31]} ], tLabel:'Plant cloves', src:'uw umn illinois',
     desc:'The one crop you plant in October. Cloves go in 6–8 weeks before the ground freezes, root before winter, sleep under the snow, and hand you full heads the following July.',
+    warnTag:'Toxic to pets',
+    warn:'Garlic can damage the red blood cells of dogs, cats, and horses that eat it; keep pets out of the bed and the harvest.',
     tip:'Hardneck varieties (Music, German Extra Hardy) are built for zone 4 — grocery-store California softneck garlic is poorly adapted and often fails here. Mulch 3–4 inches of straw after planting (up to 6 inches once the ground freezes), snap off the curly scapes in June (and eat them), and harvest when the lower leaves have browned but about half the leaves are still green.' },
   { id:'kohlrabi', name:'Kohlrabi', latin:'Brassica oleracea (Gongylodes Group)', cat:'veg', diff:1, sun:'Full sun', spacing:'4 inches', days:'50–60', water:'1 inch per week',
     bars:[ {t:'s', s:[4,20], e:[5,10]}, {t:'h', s:[6,1], e:[7,10]}, {t:'s', s:[7,15], e:[8,1]}, {t:'h', s:[9,10], e:[10,20]} ], src:'uw umn cornell purdue',
@@ -1866,6 +1983,8 @@ const PLANTS = [
   { id:'chives', name:'Chives', latin:'Allium schoenoprasum', cat:'herb', diff:1, sun:'Full sun to part shade', spacing:'12–18-inch clumps', days:'Perennial', water:'Low once established',
     bars:[ {t:'t', s:[5,15], e:[6,10]}, {t:'h', s:[5,1], e:[10,1]} ], src:'uw umn',
     desc:'A bulletproof perennial, fully hardy here (to zone 4a). Plant once, harvest for a decade, and enjoy the purple blooms as a bonus.',
+    warnTag:'Toxic to pets',
+    warn:'Chives can damage the red blood cells of dogs, cats, and horses that eat them; keep pets from grazing the clump.',
     tip:'One of the first green things every April. Divide clumps every 2–4 years. Shear to 2–3 inches after flowering for a fresh flush of leaves.' },
   { id:'parsley', name:'Parsley', latin:'Petroselinum crispum', cat:'herb', diff:1, sun:'Full sun to part shade', spacing:'8–10 inches', days:'70–90', water:'1 inch per week',
     bars:[ {t:'i', s:[3,10], e:[3,25]}, {t:'t', s:[5,15], e:[5,30]}, {t:'h', s:[6,15], e:[10,15]} ], src:'uw umn',
@@ -3361,7 +3480,7 @@ function updateFavCounts() {
 }
 function saveFavs() {
   const before = favCountShown;
-  store.set('favs', [...FAVS]); updateFavCounts();
+  store.set('favs', [...FAVS]); updateFavCounts(); renderPlan(); renderRoad(); renderFrontPlan();
   // the count rolls to its new number: up as the list grows, down as it shrinks
   if (FAVS.size !== before && !lessMotion()) document.querySelectorAll('.fbtn[data-cat="fav"] .fc').forEach(el => el.animate(
     [{ transform: `translateY(${FAVS.size > before ? 6 : -6}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: cssVar('--ease-out') }));
@@ -4240,7 +4359,15 @@ function applyUrlState() {
   guideCat = pick('guides', 'guide-filters') || guideCat;
   // ?plants=tomato,garlic: a list someone shared opens on the guides, showing just those plants (unknown ids dropped)
   const shared = (p.get('plants') || '').split(',').map(x => x.trim().toLowerCase()).filter(id => PLANT_BY_ID[id]);
-  if (shared.length) {
+  if (shared.length && p.get('print') === 'plan' && !EMBEDDED) {
+    // "Print my calendar" from inside an article: the reader's own list, sent here because a frame can't print itself
+    shared.forEach(id => FAVS.add(id));
+    saveFavs();
+    planPrintOpen = planSeason();
+    calCat = 'fav';
+    document.querySelectorAll('#cal-filters .fbtn[data-cat]').forEach(x => x.classList.toggle('on', x.dataset.cat === 'fav'));
+    try { history.replaceState(history.state, '', location.pathname + '#calendar'); } catch (e) {}
+  } else if (shared.length) {
     SHARED = new Set(shared.slice(0, PLANTS.length));
     guideCat = 'shared';
     document.querySelectorAll('#guide-filters .fbtn[data-cat]').forEach(x => x.classList.remove('on'));
@@ -4756,11 +4883,12 @@ document.getElementById('guide-filters').addEventListener('click', (e) => {
 });
 // a starred list as a link: the tool's own address with ?plants=…, opening on the guides
 const listUrl = () => { const u = new URL(ownUrl()); u.searchParams.set('plants', PLANTS.filter(x => FAVS.has(x.id)).map(x => x.id).join(',')); u.hash = 'guides'; return u.href.replace(/%2C/gi, ','); };
-document.getElementById('share-list-btn').addEventListener('click', (e) => {
+function shareMyList(anchor) {
   const names = PLANTS.filter(x => FAVS.has(x.id)).map(x => x.name);
   shareLink({ title: 'My plants — The Wausau Grower', text: `My garden list: ${listJoin(names.length > 6 ? [...names.slice(0, 6), `${names.length - 6} more`] : names)}.`, url: listUrl() },
-    e.currentTarget, 'list');
-});
+    anchor, 'list');
+}
+document.getElementById('share-list-btn').addEventListener('click', e => shareMyList(e.currentTarget));
 document.getElementById('shared-note').addEventListener('click', (e) => {
   const b = e.target.closest('[data-shared]');
   if (!b) return;
@@ -4777,13 +4905,147 @@ document.getElementById('shared-note').addEventListener('click', (e) => {
   const on = document.querySelector('#guide-filters .fbtn.on');
   if (on) on.focus({ preventScroll: true });
 });
+// ---------- planning season (v1.81) ----------
+// November through February nothing can be planted, and it's when the tool launched. The Calendar leads with a board:
+// tap what you'll grow next year and each pick is a star, so the list is at once the reader's calendar, their
+// reminders, a page for the fridge and a link to share. This Week trades its Frost outlook box for the road to spring.
+const PLAN_PICKS = [['tomato', 'Tomatoes'], ['pepper', 'Peppers'], ['cucumber', 'Cucumbers'], ['beans', 'Green beans'], ['zucchini', 'Zucchini'], ['lettuce', 'Lettuce'],
+  ['carrot', 'Carrots'], ['potato', 'Potatoes'], ['onion', 'Onions'], ['basil', 'Basil'], ['zinnia', 'Zinnias'], ['sunflower', 'Sunflowers']];
+const planSeason = (now = new Date()) => { const m = now.getMonth() + 1; return m >= 11 || m <= 2; };
+// the season being planned: next year's in November and December, this year's after New Year
+const planYear = (now = new Date()) => now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0);
+// a plant's first date of that season: its earliest window that isn't a harvest (garlic's is in October)
+function firstStep(p, now = new Date()) {
+  const b = p.bars.filter(x => x.t !== 'h').sort((a, c) => dayIndex(a.s[0], a.s[1]) - dayIndex(c.s[0], c.s[1]))[0];
+  return b ? { p, b, at: new Date(planYear(now), b.s[0] - 1, b.s[1]) } : null;
+}
+const myFirstSteps = now => PLANTS.filter(p => FAVS.has(p.id)).map(p => firstStep(p, now)).filter(Boolean).sort((a, b) => a.at - b.at);
+// "Print my calendar" inside an article opens the tool's own page with the list in the address: a frame can't print itself
+const planPrintUrl = () => { const u = new URL(ownUrl()); u.search = ''; u.searchParams.set('plants', PLANTS.filter(x => FAVS.has(x.id)).map(x => x.id).join(','));
+  u.searchParams.set('print', 'plan'); u.hash = 'calendar'; return u.href.replace(/%2C/gi, ','); };
+let planPrintOpen = false;
+function renderPlan() {
+  const el = document.getElementById('plan'), now = new Date();
+  if (!el) return;
+  el.hidden = !planSeason(now);
+  if (el.hidden) return;
+  const yr = planYear(now);
+  document.getElementById('plan-h').textContent = `Plan your ${yr} garden`;
+  document.getElementById('plan-n').textContent = PLANTS.length;
+  const tiles = document.getElementById('plan-tiles');
+  if (!tiles.children.length) tiles.innerHTML = PLAN_PICKS.map(([id, label]) => PLANT_BY_ID[id]
+    ? `<button type="button" class="plan-tile" data-plan-id="${id}" aria-pressed="false">${artSVG(PLANT_BY_ID[id])}<span class="pt-name">${label}</span><span class="pt-mark" aria-hidden="true"></span></button>` : '').join('');
+  tiles.querySelectorAll('.plan-tile').forEach(t => t.setAttribute('aria-pressed', String(FAVS.has(t.dataset.planId))));
+  const mine = myFirstSteps(now), box = document.getElementById('plan-mine');
+  if (!mine.length) {
+    box.innerHTML = `<h4>Your ${yr} garden</h4><p class="pm-empty">Nothing picked yet. Tap a plant and its first date lands here.</p>`;
+    return;
+  }
+  const first = mine[0], days = Math.ceil((first.at - now) / DAY_MS);
+  const print = EMBEDDED
+    ? `<a class="mbtn" href="${escq(planPrintUrl())}" target="_blank" rel="noopener" data-plan-act="printlink">Print my ${yr} calendar</a>`
+    : `<button type="button" class="mbtn" data-plan-act="print" aria-expanded="${planPrintOpen}" aria-controls="plan-print">Print my ${yr} calendar</button>`;
+  box.innerHTML = `<h4>Your ${yr} garden</h4>
+    <p class="pm-lead"><b>${plural(mine.length, 'plant')} picked.</b> Your first date is ${fmt(first.b.s)}${days > 0 ? `, ${plural(days, 'day')} away` : ''}.</p>
+    <ol class="pm-steps" role="list">${mine.slice(0, 5).map(w => `<li><span class="pm-d">${fmt(w.b.s)}</span> <span class="pm-w"><i style="background:${BAR_TYPES[w.b.t].color}"></i>${escq(w.p.name)}: <span class="pm-s">${stepName(w.p, w.b)}</span></span></li>`).join('')}</ol>
+    ${mine.length > 5 ? `<p class="pm-more">and ${mine.length - 5} more in your calendar</p>` : ''}
+    <div class="pm-acts"><button type="button" class="mbtn pm-main" data-plan-act="cal">See my calendar</button><button type="button" class="mbtn" data-plan-act="ics">Add reminders</button>${print}<button type="button" class="mbtn" data-plan-act="share">Share my list</button></div>
+    <form class="pm-print" id="plan-print"${planPrintOpen ? '' : ' hidden'}><label for="plan-name">Name for the top of the page (optional)</label>
+      <span class="pm-row"><input id="plan-name" type="text" maxlength="40" autocomplete="off" placeholder="The Kowalski garden" value="${escq(store.getText('garden'))}"><button type="submit" class="mbtn pm-main">Print</button></span></form>
+    <p class="pm-saved">${store.available ? 'Your picks are saved on this device.' : 'This browser is blocking storage, so your picks last for this visit.'}</p>`;
+}
+function printPlan() {
+  const now = new Date(), mine = PLANTS.filter(p => FAVS.has(p.id)), name = store.getText('garden').trim();
+  if (!mine.length) return;
+  document.getElementById('print-title').textContent = `${name || 'My garden'} · ${planYear(now)} planting calendar`;
+  document.getElementById('print-dates').innerHTML = mine.map(p =>
+    `<p><b>${escq(p.name)}</b> ${p.bars.map(b => `${barLabel(p, b)} ${fmt(b.s)}–${fmt(b.e)}`).join(' · ')}</p>`).join('');
+  if (calCat !== 'fav') showCalCat('fav');
+  document.body.classList.add('print-plan');
+  updatePrintNote();
+  track('print_calendar', { filter: 'plan' });
+  window.print();
+}
+document.getElementById('plan').addEventListener('click', (e) => {
+  const tile = e.target.closest('.plan-tile');
+  if (tile) {
+    const id = tile.dataset.planId, adding = toggleFav(id);   // saveFavs redraws the strip and the road
+    if (adding && !lessMotion()) tile.querySelector('.pt-mark').animate([{ transform: 'scale(0.6)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 320, easing: cssVar('--ease-out') });
+    refreshCard(id); renderCalendar(); renderWindows();
+    announce(`${PLANT_BY_ID[id].name} ${adding ? 'added to' : 'removed from'} My plants. ${plural(FAVS.size, 'plant')} picked.`);
+    return;
+  }
+  const act = e.target.closest('[data-plan-act]');
+  if (!act) return;
+  const what = act.dataset.planAct;
+  if (what === 'browse') { if (!plainClick(e)) return; e.preventDefault(); showPanel('guides', true, true); }
+  else if (what === 'cal') showCalCat('fav');
+  else if (what === 'ics') downloadReminders(act);
+  else if (what === 'share') shareMyList(act);
+  else if (what === 'printlink') track('print_calendar', { filter: 'plan', embedded: true });
+  else if (what === 'print') {
+    planPrintOpen = !planPrintOpen;
+    renderPlan();
+    (planPrintOpen ? document.getElementById('plan-name') : document.querySelector('#plan-mine [data-plan-act="print"]')).focus({ preventScroll: true });
+  }
+});
+document.getElementById('plan').addEventListener('submit', (e) => { e.preventDefault(); printPlan(); });
+document.getElementById('plan').addEventListener('input', (e) => { if (e.target.id === 'plan-name') store.set('garden', e.target.value.slice(0, 40)); });
+// "Plan your garden" on This Week and the road's own link lead to the board
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-plan-go]') || !plainClick(e)) return;
+  e.preventDefault();
+  showPanel('calendar', true, true);
+  const plan = document.getElementById('plan'), h = document.getElementById('plan-h');
+  if (plan.hidden) return;
+  h.setAttribute('tabindex', '-1');
+  h.focus({ preventScroll: true });
+  if (!EMBEDDED) plan.scrollIntoView({ block: 'start', behavior: lessMotion() ? 'auto' : 'smooth' });
+});
+// Under the winter lede: the plants the reader has picked, standing in a row (with nothing picked, six to start from),
+// and the way to the board. Drawn apart from the advice so a new pick shows without redrawing the front.
+function renderFrontPlan() {
+  const art = document.querySelector('#wx-advice .wx-status'), now = new Date();
+  if (!art) return;
+  const old = art.querySelector('.front-plan');
+  if (old) old.remove();
+  if (!planSeason(now)) return;
+  const yr = planYear(now), mine = PLANTS.filter(p => FAVS.has(p.id));
+  const show = (mine.length ? mine : PLAN_PICKS.map(([id]) => PLANT_BY_ID[id]).filter(Boolean)).slice(0, 6);
+  art.insertAdjacentHTML('beforeend', `<div class="front-plan"><div class="fp-row" aria-hidden="true">${show.map(p => `<span class="fp-art">${artSVG(p)}</span>`).join('')}</div>
+    <a class="linkish plan-go" href="#calendar" tabindex="0" data-plan-go>${mine.length ? `${plural(mine.length, 'plant')} in your ${yr} garden` : `Pick your ${yr} plants`}&nbsp;<span aria-hidden="true">→</span></a></div>`);
+}
+// The road to spring: where today sits between the first frost behind us and the last one ahead, with the reader's own
+// first dates on it (or, with nothing picked, the three most people wait for). It changes every day of the winter.
+function renderRoad() {
+  const box = document.getElementById('wx-tiles'), now = new Date();
+  if (!box || !planSeason(now)) return false;
+  const yr = planYear(now), at = (m, d) => new Date(yr, m - 1, d), inDays = d => Math.ceil((d - now) / DAY_MS);
+  const stops = [{ at: new Date(yr - 1, FIRST_FROST.m - 1, FIRST_FROST.d), date: `~${fmt([FIRST_FROST.m, FIRST_FROST.d])}`, what: 'First-frost date', cls: 'past' },
+    { at: now, date: 'Today', what: fmt([now.getMonth() + 1, now.getDate()]), cls: 'now' }];
+  if (now < at(2, 20)) stops.push({ at: at(2, 20), date: 'Late Feb', what: 'Onion seeds under lights', soft: true });
+  const firstIn = PLANTS.flatMap(p => p.bars.filter(b => b.t === 'i')).sort((a, c) => dayIndex(a.s[0], a.s[1]) - dayIndex(c.s[0], c.s[1]))[0];
+  if (firstIn) stops.push({ at: at(firstIn.s[0], firstIn.s[1]), date: fmt(firstIn.s), what: 'Indoor seed-starting begins' });
+  const mine = myFirstSteps(now).filter(w => w.at <= at(6, 30)).slice(0, 5);
+  (mine.length ? mine : ['pepper', 'tomato', 'peas'].map(id => PLANT_BY_ID[id] && firstStep(PLANT_BY_ID[id], now)).filter(Boolean)).forEach(w => stops.push({ at: w.at, date: fmt(w.b.s),
+    what: `${mine.length ? '<span aria-hidden="true">★</span> <span class="sr-only">Yours: </span>' : ''}${escq(w.p.name)}: ${stepName(w.p, w.b)}`, cls: mine.length ? 'mine' : '' }));
+  stops.push({ at: at(LAST_FROST.m, LAST_FROST.d), date: `~${fmt([LAST_FROST.m, LAST_FROST.d])}`, what: 'Last-frost date', cls: 'end' });
+  stops.sort((a, b) => a.at - b.at);
+  const tail = s => s.cls === 'now' ? '' : s.cls === 'past' ? `${plural(-inDays(s.at), 'day')} ago` : s.soft ? `about ${plural(Math.round(inDays(s.at) / 7), 'week')}` : plural(inDays(s.at), 'day');
+  box.setAttribute('aria-label', 'Road to spring');
+  box.innerHTML = `<h4>Road to spring</h4><ol class="road" role="list">${stops.map(s =>
+    `<li${s.cls ? ` class="${s.cls}"` : ''}><span class="rd-what"><span class="rd-date">${s.date}</span> ${s.what}</span> <span class="rd-in">${tail(s)}</span></li>`).join('')}</ol>
+    <a class="linkish road-go" href="#calendar" tabindex="0" data-plan-go>${FAVS.size ? `Your ${yr} garden` : `Pick your ${yr} plants`}&nbsp;<span aria-hidden="true">→</span></a>`;
+  return true;
+}
 function updatePrintNote() {
+  if (calCat !== 'fav') document.body.classList.remove('print-plan');
   const labels = { short: 'Plants to plant now and next', all: `All ${PLANTS.length} plants`, veg: 'Vegetables', flower: 'Flowers', herb: 'Herbs', fav: 'Your ★ starred plants', now: 'Plants open for planting now' };
   document.getElementById('print-note').innerHTML =
     `${labels[calCat] || ''} · printed ${DAY_FMT.format(new Date())} · <span translate="no">The Wausau Grower</span>, a <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span> reader tool`;
 }
 window.addEventListener('beforeprint', updatePrintNote);
-document.querySelectorAll('#print-btn, .foot-actions [data-act="print"]').forEach(b => b.addEventListener('click', () => { updatePrintNote(); track('print_calendar', { filter: calCat }); window.print(); }));
+document.querySelectorAll('#print-btn, .foot-actions [data-act="print"]').forEach(b => b.addEventListener('click', () => { document.body.classList.remove('print-plan'); updatePrintNote(); track('print_calendar', { filter: calCat }); window.print(); }));
 
 // ---------- sharing ----------
 // Embedded, share the host article when the browser tells us its address (most
@@ -4905,8 +5167,7 @@ function buildICS(now = new Date()) {
     'X-WR-CALNAME:The Wausau Grower — my plants', ...events, 'END:VCALENDAR'].join('\r\n') + '\r\n';
   return { ics, n };
 }
-document.querySelectorAll('#ics-btn, .foot-actions [data-act="ics"]').forEach(b => b.addEventListener('click', (e) => {
-  const btn = e.currentTarget;
+function downloadReminders(btn) {
   if (!FAVS.size) { toast('Star a few plants first — then this builds a calendar file of their planting windows plus both frost dates.', 5500, btn); return; }
   const { ics, n } = buildICS();
   try {
@@ -4921,7 +5182,8 @@ document.querySelectorAll('#ics-btn, .foot-actions [data-act="ics"]').forEach(b 
   } catch (err) {
     toast('Your browser blocked the download. Try again from the standalone page.', 5000, btn);
   }
-}));
+}
+document.querySelectorAll('#ics-btn, .foot-actions [data-act="ics"]').forEach(b => b.addEventListener('click', e => downloadReminders(e.currentTarget)));
 
 // ---------- welcome back ----------
 // A returning reader's note takes the deck's place under the title. The reader's starred plants with a window
@@ -5106,8 +5368,14 @@ function adviceFor(now, minLow, coldName = null, frost = null, riskWhen = null, 
     why += `${why ? ' ' : ''}${freezeWhen[0].toUpperCase() + freezeWhen.slice(1)} drops to ${minLow}°F, a hard freeze.`;
   else if (minLow !== null && !(frost && frost.night && frost.night.name === coldName))
     why += `${why ? ' ' : ''}The coldest low in the forecast is ${minLow}°F${coldWhen ? ` ${coldWhen}` : ''}.`;
-  if (m >= 11 || m <= 2) return { icon:'❄', color:'var(--c-indoor)', head:'The garden is asleep',
-    body:'Nothing to plant outdoors now. Plan next season, order seeds early, and start onions indoors in late February.' };
+  if (m >= 11 || m <= 2) {
+    // four months of the same sentence read as a tool switched off: the front follows the winter's own calendar (v1.81)
+    const [head, body] = { 11: ['Plan next year’s garden', 'Nothing goes in the ground now. Mulch perennials once the ground starts to freeze, then pick next year’s plants while this season is fresh in your mind.'],
+      12: ['The garden is asleep', 'Nothing to plant now. The seed catalogs are arriving: pick what you’ll grow, and the calendar gives each plant its start date.'],
+      1: ['Seed-ordering season', 'Order seeds this month, while short-season varieties are still in stock. Pick your plants first, and the calendar gives each one its start date.'],
+      2: ['Almost seed-starting season', 'Onion seeds start under lights late this month, and the first indoor sowings open in early March. Pick your plants now so the reminders are set.'] }[m];
+    return { icon:'❄', color:'var(--c-indoor)', head, body };
+  }
   if (m === 3 || (m === 4 && d < 15)) {
     const indoors = PLANTS.filter(p => openBarsFor(p, now).some(o => o.b.t === 'i')).map(sentenceName);
     return { icon:'🌱', color:'var(--c-indoor)', head:'Seed-starting season',
@@ -5262,7 +5530,11 @@ function renderWxStatics(minLow) {
   if (alertMsg && alertMsg !== announcedAlert) announce(alertMsg);
   announcedAlert = alertMsg;
   renderPulse(); markWeatherTab(); refreshNowChips(); refreshStatus(); renderWindows(); safe('welcome', renderWelcome); safe('tasks', () => renderTasks(now));
-  document.getElementById('wx-tiles').innerHTML = `<h4>Frost outlook</h4><dl>${statTiles(now, minLow, currentColdName, minLow === null ? null : currentFrost)}</dl>`;
+  renderFrontPlan();
+  if (!renderRoad()) {
+    document.getElementById('wx-tiles').setAttribute('aria-label', 'Frost outlook');
+    document.getElementById('wx-tiles').innerHTML = `<h4>Frost outlook</h4><dl>${statTiles(now, minLow, currentColdName, minLow === null ? null : currentFrost)}</dl>`;
+  }
 }
 // monthly task checklist — checked state is remembered per month, per device
 // On a spring frost night the checklist's planting items carry the planting list's wait mark (v1.73): June's tender
@@ -5533,12 +5805,13 @@ function renderWindows() {
     // off-season: point at the first indoor starts of the coming spring
     const march1 = new Date(now.getFullYear() + (m > CAL_END ? 1 : 0), CAL_START - 1, 1);
     const days = Math.ceil((march1 - now) / DAY_MS);
-    const firstUp = PLANTS.flatMap(p => p.bars.filter(b => b.t !== 'h').map(b => ({ p, b, at: dayIndex(b.s[0], b.s[1]) })))
+    const mine = myFirstSteps(now).slice(0, 6);
+    const firstUp = mine.length ? mine : PLANTS.flatMap(p => p.bars.filter(b => b.t !== 'h').map(b => ({ p, b, at: dayIndex(b.s[0], b.s[1]) })))
       .sort((a, b2) => a.at - b2.at).slice(0, 3);
     el.innerHTML = `<div class="task-list windows">
       <h3>Planting windows</h3>
       <div class="task"><div class="dot"></div><span>The outdoor season is paused — the calendar picks back up in March, ${plural(days, 'day')} from now.</span></div>
-      <h4>First up ${springWord()}</h4>` +
+      <h4>${mine.length ? 'Your plants’ first dates' : `First up ${springWord()}`}</h4>` +
       firstUp.map(w => row(w, `opens ${fmt(w.b.s)}`)).join('') + '</div>';
     return;
   }
@@ -5817,6 +6090,14 @@ function postEmbedHeight() {
     try { window.parent.postMessage({ type: 'wpr-embed-height', id: 'wausau-grower', height: h }, '*'); } catch (e) {}
   }
 }
+// A host that sizes the frame to the heights we post is doing the scrolling. Once it has, the frame's own vertical
+// scrollbar goes: a scrollbar takes 15px of width on Windows, anything that scales with width (the planning board's
+// tiles) is then shorter with it than without, and the browser settles on keeping a scrollbar it doesn't need (v1.81).
+// A host that never resizes the frame keeps the scrollbar, so nothing is ever cut off.
+function noteHostSized() {
+  if (EMBEDDED && lastEmbedH && Math.abs(window.innerHeight - lastEmbedH) <= 2) document.documentElement.classList.add('host-sized');
+}
+window.addEventListener('resize', noteHostSized);
 // hosts that don't listen for this simply ignore it
 // Inside an article a guide opens beside the card the reader tapped, which can sit low on their screen, leaving only its
 // picture in view. Once it's up, the frame asks how much of itself the reader can see (an observer on the whole page:
@@ -6201,7 +6482,7 @@ document.addEventListener('visibilitychange', () => {
     safe('dateline', renderDateline);
     safe('filter counts', updateFavCounts);
     safe('season pulse', renderPulse);
-    safe('calendar', renderCalendar);
+    safe('calendar', renderCalendar); safe('plan', renderPlan);
     safe('guides', renderGuides);
     safe('open windows', renderWindows);
     safe('tasks', () => renderTasks(new Date()));
@@ -6224,7 +6505,7 @@ safe('embed', initEmbed);
 safe('favorites', updateFavCounts);
 safe('address', applyUrlState);
 safe('season pulse', renderPulse);
-safe('calendar', renderCalendar);
+safe('calendar', renderCalendar); safe('plan', renderPlan);
 safe('guides', renderGuides);
 safe('community', renderPosts);
 safe('open windows', renderWindows);
