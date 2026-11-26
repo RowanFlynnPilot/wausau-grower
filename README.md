@@ -38,7 +38,7 @@ See [docs/deploy.md](docs/deploy.md) for the full production checklist and [docs
 
 ## Testing
 
-A Playwright regression suite covers behavior, seasons, embedding, printing, the sources page's agreement with the plant data, a WCAG AA contrast audit in light and dark mode, an [axe-core](https://github.com/dequelabs/axe-core) WCAG 2.2 A/AA scan of every view (desktop, dark, phone, guides, frost week, Ask, a shared list), and a keyboard walk that fails if Tab ever lands on something hidden under the tool's own messages (WCAG 2.4.11). It runs offline and on every push via GitHub Actions:
+A Playwright regression suite covers behavior, seasons, embedding, printing, the sources page's agreement with the plant data, a WCAG AA contrast audit in light and dark mode, an [axe-core](https://github.com/dequelabs/axe-core) WCAG 2.2 A/AA scan of every view (desktop, dark, phone, guides, frost week, Ask, a shared list), a keyboard walk that fails if Tab ever lands on something hidden under the tool's own messages (WCAG 2.4.11), and the launch-state checks from the November 2026 pre-launch review: the off-season phone calendar at 320–390px, the winter forecast (snow named as snow, frost flags kept for mid-April through October), and the article embed at 125% and 150% display scaling with scrollbars showing. It runs offline and on every push via GitHub Actions:
 
 ```bash
 pip install playwright

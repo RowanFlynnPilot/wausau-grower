@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- The Wausau Grower v1.79 — a reader tool for Wausau Pilot & Review -->
+<!-- The Wausau Grower v1.80 — a reader tool for Wausau Pilot & Review -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -26,7 +26,7 @@
   window.addEventListener('load', function () { document.documentElement.classList.remove('booting'); });
 </script>
 <title>The Wausau Grower — Wausau Pilot &amp; Review</title>
-<meta name="description" content="What to plant, when to plant it, and how to keep it alive in Wausau and Marathon County — a zone 4b/5a planting calendar, growing guides, live frost-risk forecasts, and a reader garden showcase from Wausau Pilot & Review.">
+<meta name="description" content="What to plant, when to plant it, and how to keep it alive in Wausau and Marathon County — a zone 4b/5a planting calendar, growing guides, live frost-risk forecasts, and a question desk answered by local Master Gardeners, from Wausau Pilot & Review.">
 <meta property="og:title" content="The Wausau Grower — a garden companion for central Wisconsin">
 <meta property="og:description" content="Planting calendar, growing guides, and live frost-risk forecasts tuned to Wausau’s ~May 15 last frost and ~Oct 1 first frost.">
 <meta property="og:type" content="website">
@@ -42,7 +42,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"The Wausau Grower","applicationCategory":"LifestyleApplication","operatingSystem":"Any","description":"A zone 4b/5a planting calendar, growing guides, live frost-risk forecasts, and a reader garden showcase for Wausau and Marathon County, Wisconsin.","publisher":{"@type":"NewsMediaOrganization","name":"Wausau Pilot & Review","url":"https://wausaupilotandreview.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"The Wausau Grower","applicationCategory":"LifestyleApplication","operatingSystem":"Any","description":"A zone 4b/5a planting calendar, growing guides, and live frost-risk forecasts for Wausau and Marathon County, Wisconsin.","publisher":{"@type":"NewsMediaOrganization","name":"Wausau Pilot & Review","url":"https://wausaupilotandreview.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <style>
   :root {
@@ -1060,6 +1060,7 @@
   .notes summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
   .notes[open] summary { margin-bottom: 6px; }
   @media screen and (pointer: coarse) { .notes summary { padding: 12px 0; } }
+  @media screen and (pointer: coarse) { .cal-trow .nm { position: relative; } .cal-trow .nm::after { content: ''; position: absolute; inset: -12px 0; } }
   .modal .close svg { display: block; width: 16px; height: 16px; margin: auto; }
   /* the strip behind the close button, drawn only once the picture has scrolled away */
   .modal { --bar-h: 60px; }
@@ -1166,7 +1167,8 @@
     .cal-wrap { padding-top: 12px; }
     .cal-short-note { display: none; }
     .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 0 4px; }
-    .cal-head .cal-count { font-family: var(--font-serif); font-size: 16px; color: var(--ink-2); line-height: 1.4; }
+    .cal-head .cal-count { font-family: var(--font-serif); font-size: 16px; color: var(--ink-2); line-height: 1.4; min-width: 0; }
+    .cal-head .seg { flex: none; }
     .cal-head .cal-count b { color: var(--ink-1); }
     /* ...so Reminders and Print join Bookmark and Share in the footer */
     .foot-actions { flex-wrap: wrap; }
@@ -1669,7 +1671,7 @@
       <div class="fb-tag">Where Locals Look First For News · <a href="https://wausaupilotandreview.com" target="_blank" rel="noopener">wausaupilotandreview.com</a></div>
     </div>
   </div>
-  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.79</span>
+  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.80</span>
 </footer>
 
 <div id="tip"></div>
@@ -1742,12 +1744,12 @@ const PLANTS = [
     warnTag:'Leaves are toxic',
     warn:'Only the fruit is food: the leaves and stems can make people and pets sick if eaten.',
     tip:'Choose early varieties (Early Girl, or cold-tolerant heirlooms like Stupice) or a dependable mid-early type like Celebrity (about 70 days from transplant). Wall-o-waters, row cover, or black plastic mulch can buy you a week or two on either end. Harden off seedlings for 10–14 days before planting: set them outside a little longer each day so they get used to sun and wind.' },
-  { id:'pepper', name:'Bell Pepper', latin:'Capsicum annuum', cat:'veg', diff:3, sun:'Full sun', spacing:'18–24 inches', days:'60–70 green, 70–85 red-ripe', water:'1 inch per week',
+  { id:'pepper', name:'Bell Pepper', latin:'Capsicum annuum', cat:'veg', diff:3, sun:'Full sun', spacing:'18–24 inches', days:'60–80 green; 2–3 weeks more for red', water:'1 inch per week',
     bars:[ {t:'i', s:[4,1], e:[4,15]}, {t:'t', s:[6,5], e:[6,15]}, {t:'h', s:[8,1], e:[9,25]} ], src:'uw umn purdue umd',
     desc:'Peppers want more heat than a Wausau summer naturally offers, but they are absolutely doable with an early indoor start and patience in June.',
     tip:'Start indoors 8–10 weeks before transplanting — early April — with a heat mat. Wait until nights hold above 50°F to transplant — usually the second week of June here. Black plastic mulch warms the soil noticeably.' },
   { id:'broccoli', name:'Broccoli', latin:'Brassica oleracea var. italica', cat:'veg', diff:2, sun:'Full sun', spacing:'18 inches', days:'55–70 from transplant', water:'1–1.5 inches per week',
-    bars:[ {t:'i', s:[4,1], e:[4,10]}, {t:'t', s:[5,5], e:[5,20]}, {t:'h', s:[6,25], e:[7,20]}, {t:'s', s:[7,1], e:[7,15]}, {t:'h', s:[9,15], e:[10,15]} ], src:'uw cornell purdue umd',
+    bars:[ {t:'i', s:[4,1], e:[4,10]}, {t:'t', s:[5,5], e:[5,20]}, {t:'h', s:[6,25], e:[7,20]}, {t:'s', s:[7,1], e:[7,15]}, {t:'h', s:[9,15], e:[10,15]} ], src:'uw umn cornell purdue umd',
     desc:'A cool-season crop that actually likes our climate. Spring broccoli beats the July heat; a second planting in midsummer gives a fall crop that tastes even better.',
     tip:'Broccoli shrugs off light frost, so it can go out before the tomatoes. For a fall crop, direct sow in early July — heads maturing in cool September weather are sweeter and hold longer.' },
   { id:'cucumber', name:'Cucumber', latin:'Cucumis sativus', cat:'veg', diff:1, sun:'Full sun', spacing:'12 inches (trellised)', days:'45–60', water:'1–2 inches per week, never let vines wilt',
@@ -1757,7 +1759,7 @@ const PLANTS = [
   { id:'zucchini', name:'Zucchini & Summer Squash', latin:'Cucurbita pepo', cat:'veg', diff:1, sun:'Full sun', spacing:'36 inches', days:'45–60', water:'1–2 inches per week at the base',
     bars:[ {t:'s', s:[5,25], e:[6,20]}, {t:'h', s:[7,10], e:[9,20]} ], src:'uw umn cornell illinois',
     desc:'The most reliable vegetable in central Wisconsin, and not just zucchini: yellow crookneck, straightneck, and pattypan squash grow on the same schedule. Two plants feed a family; three feed the neighborhood whether they like it or not.',
-    tip:'Direct sow after Memorial Day, and sow again every 2–3 weeks to stretch the harvest. Pick zucchini and yellow squash at 6–8 inches and pattypans at 3–4 inches across, checking daily from mid-July — a zucchini goes from perfect to baseball bat in about 72 hours. Watch for powdery mildew in humid August weather.' },
+    tip:'Direct sow in the last days of May, and sow again every 2–3 weeks to stretch the harvest. Pick zucchini and yellow squash at 6–8 inches and pattypans at 3–4 inches across, checking daily from mid-July — a zucchini goes from perfect to baseball bat in about 72 hours. Watch for powdery mildew in humid August weather.' },
   { id:'beans', name:'Green Beans', latin:'Phaseolus vulgaris', cat:'veg', diff:1, sun:'Full sun', spacing:'2–4 inches (bush)', days:'50–60', water:'1 inch per week',
     bars:[ {t:'s', s:[5,25], e:[7,1]}, {t:'h', s:[7,15], e:[9,20]} ], src:'uw umn purdue',
     desc:'Foolproof and generous. Bush beans mature fast enough for succession plantings well into early July.',
@@ -1772,7 +1774,7 @@ const PLANTS = [
     bars:[ {t:'s', s:[4,25], e:[8,15]}, {t:'h', s:[5,25], e:[10,1]} ], src:'uw cornell purdue',
     desc:'Cut-and-come-again salad from May to October if you keep sowing. Bolts in July heat but afternoon shade extends the run.',
     tip:'Sow small amounts every 2 weeks. In July, sow in the shade of taller crops. Fall lettuce sown in August is the best of the year.' },
-  { id:'spinach', name:'Spinach', latin:'Spinacia oleracea', cat:'veg', diff:1, sun:'Full sun to part shade', spacing:'3–5 inches', days:'40–50', water:'1 inch per week',
+  { id:'spinach', name:'Spinach', latin:'Spinacia oleracea', cat:'veg', diff:1, sun:'Full sun to part shade', spacing:'2–4 inches', days:'40–50', water:'1 inch per week',
     bars:[ {t:'s', s:[4,15], e:[5,10]}, {t:'h', s:[5,20], e:[6,20]}, {t:'s', s:[8,1], e:[8,15]}, {t:'h', s:[9,10], e:[10,31]} ], src:'uw umn cornell purdue',
     desc:'A cold-lover that thrives in our chilly springs and bolts the moment summer shows up. Grow it early, grow it fast — then again in fall.',
     tip:'Sow mid-April; it germinates in 45°F soil. Sow again in early August for a fall crop that keeps going well past the first frosts under row cover.' },
@@ -1792,12 +1794,12 @@ const PLANTS = [
     bars:[ {t:'t', s:[5,1], e:[5,25]}, {t:'h', s:[8,15], e:[10,1]} ], tLabel:'Plant seed potatoes', src:'uw umn cornell purdue',
     desc:'Wisconsin is the third-largest potato state for a reason — they love it here. Plant certified seed potatoes in early May.',
     warnTag:'Green parts toxic',
-    warn:'Leaves, stems, berries, sprouts, and green patches on tubers are toxic; cut away green spots before cooking.',
-    tip:'Hill soil up around stems twice during June. New potatoes can be sneaked from the edges in late July; main harvest waits until vines die back in September. Skip potatoes that are mostly green, and store them in the dark.' },
-  { id:'onion', name:'Onions (sets)', latin:'Allium cepa', cat:'veg', diff:1, sun:'Full sun', spacing:'3–4 inches', days:'90–110', water:'1 inch per week, stop when tops fall',
+    warn:'Leaves, stems, berries, sprouts, and green patches on tubers are toxic; cut away green spots and discard potatoes that are mostly green.',
+    tip:'Hill soil up around stems twice during June. New potatoes can be sneaked from the edges in late July; main harvest waits until vines die back in September. Store them in the dark so they don’t turn green.' },
+  { id:'onion', name:'Onions (sets)', latin:'Allium cepa', cat:'veg', diff:1, sun:'Full sun', spacing:'3–4 inches', days:'40–50 as green onions; bulbs in August', water:'1 inch per week, stop when tops fall',
     bars:[ {t:'t', s:[4,25], e:[5,15]}, {t:'h', s:[8,1], e:[9,15]} ], tLabel:'Plant sets', src:'uw umn cornell purdue',
     desc:'Northern gardeners need long-day onion varieties, and Wausau’s long summer days suit them perfectly.',
-    tip:'Sets are easiest; plant late April. Bend nothing — when tops fall over on their own in August, cure bulbs in a warm, airy spot for 2–4 weeks, until the necks are tight, before storing.' },
+    tip:'Sets are easiest; plant late April. To grow from seed, start indoors in February and set the plants out by mid-May. Bend nothing — when tops fall over on their own in August, cure bulbs in a warm, airy spot for 2–4 weeks, until the necks are tight, before storing.' },
   { id:'pumpkin', name:'Pumpkin', latin:'Cucurbita pepo', cat:'veg', diff:2, sun:'Full sun', spacing:'2–3 ft, rows 4–5 ft', days:'95–110', water:'1–2 inches per week',
     bars:[ {t:'s', s:[5,25], e:[6,5]}, {t:'h', s:[9,15], e:[10,10]} ], src:'uw umn',
     desc:'A season-long commitment that pays off in October. Our ~140 frost-free days are just enough for full-size jack-o-lanterns.',
@@ -1806,9 +1808,9 @@ const PLANTS = [
     bars:[ {t:'s', s:[4,20], e:[7,10]}, {t:'h', s:[6,15], e:[10,31]} ], src:'umn cornell purdue',
     desc:'The last plant standing every year. Kale keeps producing through October frosts, and honestly tastes better after a few of them.',
     tip:'Cold weather raises the sugar in the leaves — post-frost kale is genuinely sweeter. Harvest outer leaves and the plant keeps producing for months. Winterbor and Red Russian are among the hardiest for zone 4 cold.' },
-  { id:'garlic', name:'Garlic', latin:'Allium sativum', cat:'veg', diff:1, sun:'Full sun', spacing:'6 inches, rows 12 inches', days:'~9 months (fall to July)', water:'1 inch per week in spring, none while curing',
+  { id:'garlic', name:'Garlic', latin:'Allium sativum', cat:'veg', diff:1, sun:'Full sun', spacing:'4–6 inches, rows 18–30 inches', days:'~9 months (fall to July)', water:'1 inch per week in spring, none while curing',
     bars:[ {t:'t', s:[10,1], e:[10,25]}, {t:'h', s:[7,10], e:[7,31]} ], tLabel:'Plant cloves', src:'uw umn illinois',
-    desc:'The one crop you plant in October. Cloves go in just before the ground freezes, sleep under the snow, and hand you full heads the following July.',
+    desc:'The one crop you plant in October. Cloves go in 6–8 weeks before the ground freezes, root before winter, sleep under the snow, and hand you full heads the following July.',
     tip:'Hardneck varieties (Music, German Extra Hardy) are built for zone 4 — grocery-store California softneck garlic is poorly adapted and often fails here. Mulch 3–4 inches of straw after planting (up to 6 inches once the ground freezes), snap off the curly scapes in June (and eat them), and harvest when the lower leaves have browned but about half the leaves are still green.' },
   { id:'kohlrabi', name:'Kohlrabi', latin:'Brassica oleracea (Gongylodes Group)', cat:'veg', diff:1, sun:'Full sun', spacing:'4 inches', days:'50–60', water:'1 inch per week',
     bars:[ {t:'s', s:[4,20], e:[5,10]}, {t:'h', s:[6,1], e:[7,10]}, {t:'s', s:[7,15], e:[8,1]}, {t:'h', s:[9,10], e:[10,20]} ], src:'uw umn cornell purdue',
@@ -1843,7 +1845,7 @@ const PLANTS = [
   { id:'winter-squash', name:'Winter Squash', latin:'Cucurbita moschata, C. maxima, C. pepo', cat:'veg', diff:2, sun:'Full sun', spacing:'2–3 ft, rows 5–6 ft', days:'80–120', water:'1–2 inches per week',
     bars:[ {t:'s', s:[5,27], e:[6,10]}, {t:'h', s:[9,15], e:[10,10]} ], src:'uw umn cornell purdue sdsu illinois',
     desc:'Butternut, acorn, spaghetti, buttercup and honeynut squash are warm-season, long-haul crops that ripen in fall, and most store into winter. Give them a late-May sowing and pick early-maturing varieties.',
-    tip:'Sow after Memorial Day once soil is 65°F or warmer, or start transplants about 4 weeks ahead to gain time. Count the days: winter squash runs 80–120 overall and acorn types 80–100, so favor earlier varieties. Harvest before a hard freeze, cure (not acorn types), then store cool.' },
+    tip:'Sow in the last days of May once soil is 65°F or warmer, or start transplants about 4 weeks ahead to gain time. Count the days: winter squash runs 80–120 overall and acorn types 80–100, so favor earlier varieties. Harvest before a hard freeze, cure (not acorn types), then store cool.' },
   { id:'cantaloupe', name:'Cantaloupe', latin:'Cucumis melo (Reticulatus Group)', cat:'veg', diff:3, sun:'Full sun', spacing:'2–3 ft, rows 5–6 ft', days:'80–90 from transplant', water:'1–2 inches per week',
     bars:[ {t:'i', s:[5,5], e:[5,15]}, {t:'t', s:[6,1], e:[6,10]}, {t:'h', s:[8,25], e:[9,30]} ], src:'uw umn cornell purdue isu',
     desc:'Sweet, fragrant melons are a real stretch for central Wisconsin, but transplants set into warm soil can ripen a crop before frost. Give them heat, steady water, and an early-maturing variety.',
@@ -1857,13 +1859,13 @@ const PLANTS = [
     bars:[ {t:'i', s:[4,10], e:[4,25]}, {t:'t', s:[6,1], e:[6,15]}, {t:'h', s:[7,1], e:[9,15]} ], src:'isu illinois umn',
     desc:'The most cold-wimpy plant in the garden — nights below 50°F stunt it and can blacken the leaves, and the first whisper of frost kills it outright.',
     tip:'Do not rush it outside; wait for stable June warmth. Pinch flower spikes weekly to keep leaves coming. Harvest everything before the first cool September night.' },
-  { id:'dill', name:'Dill', latin:'Anethum graveolens', cat:'herb', diff:1, sun:'Full sun', spacing:'6–10 inches', days:'40–60', water:'Light',
+  { id:'dill', name:'Dill', latin:'Anethum graveolens', cat:'herb', diff:1, sun:'Full sun', spacing:'10–12 inches', days:'40–60', water:'Light',
     bars:[ {t:'s', s:[5,10], e:[6,15]}, {t:'h', s:[6,20], e:[9,1]} ], src:'umn illinois',
     desc:'Sow it once and it self-seeds forever — a feature, not a bug, for pickle country.',
     tip:'Direct sow only; dill hates transplanting. Time a second sowing in June so fresh heads coincide with August cucumber harvests for pickling.' },
   { id:'chives', name:'Chives', latin:'Allium schoenoprasum', cat:'herb', diff:1, sun:'Full sun to part shade', spacing:'12–18-inch clumps', days:'Perennial', water:'Low once established',
     bars:[ {t:'t', s:[5,15], e:[6,10]}, {t:'h', s:[5,1], e:[10,1]} ], src:'uw umn',
-    desc:'A bulletproof perennial, fully hardy here (rated to zone 3–4). Plant once, harvest for a decade, and enjoy the purple blooms as a bonus.',
+    desc:'A bulletproof perennial, fully hardy here (to zone 4a). Plant once, harvest for a decade, and enjoy the purple blooms as a bonus.',
     tip:'One of the first green things every April. Divide clumps every 2–4 years. Shear to 2–3 inches after flowering for a fresh flush of leaves.' },
   { id:'parsley', name:'Parsley', latin:'Petroselinum crispum', cat:'herb', diff:1, sun:'Full sun to part shade', spacing:'8–10 inches', days:'70–90', water:'1 inch per week',
     bars:[ {t:'i', s:[3,10], e:[3,25]}, {t:'t', s:[5,15], e:[5,30]}, {t:'h', s:[6,15], e:[10,15]} ], src:'uw umn',
@@ -1881,7 +1883,7 @@ const PLANTS = [
     bars:[ {t:'t', s:[5,15], e:[6,15]}, {t:'h', s:[6,1], e:[9,1]} ], src:'illinois cbg mobot umn isu umd psu cornell',
     desc:'A low, aromatic perennial rated hardy to zone 4 or 5 depending on the source, so Wausau sits at its cold edge. Sharp drainage and a winter mulch help it return.',
     tip:'Start with a nursery plant or division — much easier than growing it from seed. Plant in late May in full sun and sandy, fast-draining soil, since wet winter soil shortens its life. Mulch 2–5 inches after the ground freezes, and cut it back hard in spring every few years to renew it.' },
-  { id:'sage', name:'Sage', latin:'Salvia officinalis', cat:'herb', diff:1, sun:'Full sun', spacing:'18–24 inches', days:'Perennial · first harvest ~75 days', water:'Moderate',
+  { id:'sage', name:'Sage', latin:'Salvia officinalis', cat:'herb', diff:1, sun:'Full sun', spacing:'18–24 inches', days:'Perennial · first harvest ~75 days from seed', water:'Moderate',
     bars:[ {t:'i', s:[3,20], e:[4,10]}, {t:'t', s:[5,15], e:[6,10]}, {t:'h', s:[6,15], e:[9,1]} ], src:'uw mobot illinois umn umd cornell',
     desc:'Culinary sage is a woody perennial rated hardy to zone 4, so it can winter in Wausau if the soil drains well. Its early-summer flower spikes draw bees.',
     tip:'Nursery plants are quicker than seed. From seed, start indoors in late March or early April and plant out after the last frost. Give it very well-drained soil, prune as growth resumes in spring, and replace plants every few years. Expect about 75 days to a first harvest, and go easy on fall cutting.' },
@@ -1909,15 +1911,15 @@ const PLANTS = [
   { id:'zinnia', name:'Zinnia', latin:'Zinnia elegans', cat:'flower', diff:1, sun:'Full sun', spacing:'9–12 inches', days:'60–70 to bloom', water:'1 inch per week at the base',
     bars:[ {t:'s', s:[5,25], e:[6,10]}, {t:'h', s:[7,25], e:[10,1]} ], src:'uw umn',
     desc:'The best cut flower for beginners — fast, brilliant, and blooming harder the more you cut until frost ends the show.',
-    tip:'Direct sow in late May; they hate root disturbance and cold soil equally. Deadhead or cut bouquets constantly — every cut stem triggers two more.' },
-  { id:'sunflower', name:'Sunflower', latin:'Helianthus annuus', cat:'flower', diff:1, sun:'Full sun', spacing:'12–24 inches', days:'70–100 to bloom', water:'Deep, infrequent',
+    tip:'Direct sow in late May, or set out young transplants; cold soil stalls them. Deadhead or cut bouquets constantly — every cut stem triggers two more.' },
+  { id:'sunflower', name:'Sunflower', latin:'Helianthus annuus', cat:'flower', diff:1, sun:'Full sun', spacing:'12–24 inches', days:'70–100 to ripe seed; blooms sooner', water:'Deep, infrequent',
     bars:[ {t:'s', s:[5,20], e:[6,10]}, {t:'h', s:[7,25], e:[9,20]} ], src:'umn isu',
     desc:'From seed to ten feet tall in one Wausau summer. Branching varieties give bouquets; single-stem giants give bragging rights.',
     tip:'Sow successive batches for continuous blooms. Leave a few heads standing in fall — chickadees and finches will work them through fall and into winter.' },
   { id:'marigold', name:'Marigold', latin:'Tagetes spp.', cat:'flower', diff:1, sun:'Full sun', spacing:'8–12 inches', days:'55–70 to bloom (French); longer for African', water:'Moderate',
-    bars:[ {t:'i', s:[4,1], e:[4,15]}, {t:'s', s:[5,25], e:[6,10]}, {t:'h', s:[6,25], e:[10,1]} ], src:'umn uw illinois',
+    bars:[ {t:'i', s:[4,1], e:[4,15]}, {t:'t', s:[5,25], e:[6,10]}, {t:'s', s:[5,25], e:[6,10]}, {t:'h', s:[6,25], e:[10,1]} ], src:'umn uw illinois',
     desc:'Cheerful, deer- and rabbit-resistant, and utterly unbothered by neglect. Blooms nonstop from late June to the first hard frost.',
-    tip:'Either start indoors in early April or direct sow once the soil reaches 65°F (late May to early June) — both work. Tuck them along vegetable bed edges; they take the same conditions as tomatoes.' },
+    tip:'Either start indoors in early April and set the plants out after frost, or direct sow once the soil reaches 65°F (late May to early June) — both work. Tuck them along vegetable bed edges; they take the same conditions as tomatoes.' },
   { id:'petunia', name:'Petunia', latin:'Petunia × atkinsiana', cat:'flower', diff:2, sun:'Full sun', spacing:'10–12 inches', days:'Blooms all season', water:'Frequent in containers',
     bars:[ {t:'i', s:[3,10], e:[3,25]}, {t:'t', s:[5,20], e:[6,5]}, {t:'h', s:[6,15], e:[10,1]} ], src:'umn isu illinois',
     desc:'The hanging-basket workhorse. Seed is slow and fiddly, which is why most of Wausau buys started plants in late May — no shame in it.',
@@ -1925,9 +1927,9 @@ const PLANTS = [
   { id:'impatiens', name:'Impatiens', latin:'Impatiens walleriana', cat:'flower', diff:1, sun:'Shade to part shade', spacing:'8–12 inches', days:'Blooms all season', water:'Keep moist',
     bars:[ {t:'t', s:[5,25], e:[6,10]}, {t:'h', s:[6,15], e:[9,25]} ], src:'isu illinois',
     desc:'The answer for the shady north side of the house where nothing else blooms. Buy starts — and buy a downy-mildew-resistant series (Beacon or Imara XDR), because old-style garden impatiens get wiped out in wet years; New Guinea and SunPatiens types handle brighter spots.',
-    tip:'Extremely frost-tender — nights below 50°F stall them. Late May at the earliest. They wilt dramatically when thirsty and forgive instantly when watered.' },
+    tip:'Extremely frost-tender, and cool nights stall them. Late May at the earliest. They wilt dramatically when thirsty and forgive instantly when watered.' },
   { id:'coneflower', name:'Purple Coneflower', latin:'Echinacea purpurea', cat:'flower', diff:1, sun:'Full sun', spacing:'18–24 inches', days:'Perennial · blooms year 2 from seed', water:'Drought-tolerant once established',
-    bars:[ {t:'t', s:[5,10], e:[6,15]}, {t:'h', s:[7,1], e:[9,15]} ], src:'isu psu illinois',
+    bars:[ {t:'t', s:[5,10], e:[6,15]}, {t:'h', s:[7,1], e:[9,15]} ], src:'isu umn psu illinois',
     desc:'A Midwest-native prairie perennial that treats zone 4 winters like a mild inconvenience. Pollinators mob it in July.',
     tip:'Plant potted nursery plants in late May. Leave seed heads standing over winter — goldfinches feed on them and the crowns overwinter better unpruned.' },
   { id:'daylily', name:'Daylily', latin:'Hemerocallis spp.', cat:'flower', diff:1, sun:'Full sun to part shade', spacing:'18–24 inches', days:'Perennial', water:'Low once established',
@@ -1935,7 +1937,7 @@ const PLANTS = [
     desc:'Practically indestructible in central Wisconsin. Clumps expand every year and shrug off winters that kill fancier perennials.',
     warnTag:'Toxic to cats',
     warn:'A little leaf, petal, or pollen licked off fur can cause fatal kidney failure; keep cats away from plants and cut flowers.',
-    tip:'Stella de Oro reblooms all summer. Skip the classic orange “ditch lily” (Hemerocallis fulva) — it escapes into natural areas and the Wisconsin DNR treats it as an invasive plant (it isn’t regulated under NR 40, so nurseries can still sell it). Divide crowded clumps every 4–5 years in early spring or fall.' },
+    tip:'Stella de Oro blooms longer than most and may rebloom. Skip the classic orange “ditch lily” (Hemerocallis fulva) — it escapes into natural areas, and the Invasive Plants Association of Wisconsin lists it as invasive (it isn’t regulated under the DNR’s NR 40 rule, so nurseries can still sell it). Divide crowded clumps every 4–5 years in early spring or fall.' },
   { id:'peony', name:'Peony', latin:'Paeonia lactiflora', cat:'flower', diff:2, sun:'Full sun', spacing:'3 ft', days:'Perennial · blooms late spring', water:'1 inch per week in spring',
     bars:[ {t:'t', s:[9,15], e:[10,15]}, {t:'h', s:[6,1], e:[6,25]} ], tLabel:'Plant bare-root divisions', src:'uw isu umn illinois',
     desc:'The grande dame of northern gardens — plants outlive their gardeners here. June bloom, and fall is the correct planting time.',
@@ -1949,11 +1951,11 @@ const PLANTS = [
     desc:'Lilacs actually need cold winters to bloom well — one of the few ways zone 4 is an advantage. Late May in Wausau smells like this shrub.',
     tip:'Plant in full sun with good air flow. Prune right after flowering, before it sets next year’s buds (never fall — you’d cut off next year’s flowers). Old neglected shrubs renovate well: remove a third of the oldest stems each year.' },
   { id:'begonia', name:'Begonia', latin:'Begonia × tuberhybrida (tuberous); B. × semperflorens-cultorum (wax)', cat:'flower', diff:2, sun:'Part shade', spacing:'8–18 inches', days:'Blooms all season', water:'Keep moist',
-    bars:[ {t:'i', s:[3,5], e:[4,5]}, {t:'t', s:[5,25], e:[6,10]}, {t:'h', s:[6,15], e:[10,1]} ], src:'umn isu uw mobot illinois cornell',
+    bars:[ {t:'i', s:[3,5], e:[4,5]}, {t:'t', s:[5,25], e:[6,10]}, {t:'h', s:[6,15], e:[10,1]} ], iLabel:'Start tubers indoors', src:'umn isu uw mobot illinois cornell',
     desc:'The go-to bloomer for shady beds, baskets and window boxes. Tuberous types give big showy flowers, wax types flower nonstop, and both are frost-tender.',
     tip:'Start tubers indoors in March or early April, hollow side up, in a warm (about 70°F) spot. Set plants out after all frost danger, late May–early June, in part shade. Buy wax begonias as plants; their seed goes in January–February. Dig tubers when the foliage yellows or after the first killing frost, and store them cool (40–50°F).' },
   { id:'dahlia', name:'Dahlia', latin:'Dahlia hybrids', cat:'flower', diff:2, sun:'Full sun', spacing:'1–3 ft', days:'Blooms mid-summer to frost', water:'Keep moist',
-    bars:[ {t:'i', s:[4,1], e:[4,20]}, {t:'t', s:[5,25], e:[6,10]}, {t:'h', s:[7,25], e:[10,1]} ], src:'isu cornell umn illinois mobot',
+    bars:[ {t:'i', s:[4,1], e:[4,20]}, {t:'t', s:[5,25], e:[6,10]}, {t:'h', s:[7,25], e:[10,1]} ], iLabel:'Start tubers indoors', src:'isu cornell umn illinois mobot',
     desc:'Showy blooms from midsummer to frost, on plants that come from tender tubers. They go out after frost, tall types want a stake, and every plant gets dug and stored each fall.',
     tip:'Pot tubers indoors in early April for earlier bloom, or plant them straight out in late May. Set stakes at planting for tall types and pinch the tips once plants have 3–4 pairs of leaves. After the first killing frost, cut back, dig, let the roots dry briefly and store them cool (about 40°F).' },
   { id:'pansy', name:'Pansy', latin:'Viola × wittrockiana', cat:'flower', diff:1, sun:'Full sun to part shade', spacing:'6–10 inches', days:'Blooms spring and fall', water:'Keep moist',
@@ -1961,9 +1963,9 @@ const PLANTS = [
     desc:'First color of the season: pansies shrug off light freezes, bloom through spring, fade in summer heat, and fresh plants give a fall encore.',
     tip:'Set out plants as soon as the soil can be worked, about mid-to-late April. Pull or replace them when summer heat sets in; plant again in late August–early September for color until it snows. Give afternoon shade and keep the soil moist; seed goes in around February.' },
   { id:'geranium', name:'Zonal Geranium', latin:'Pelargonium × hortorum', cat:'flower', diff:1, sun:'Full sun', spacing:'12 inches', days:'Blooms all season', water:'Moderate',
-    bars:[ {t:'i', s:[3,10], e:[4,5]}, {t:'t', s:[5,20], e:[6,5]}, {t:'h', s:[6,10], e:[10,1]} ], src:'umn isu uw cornell illinois',
+    bars:[ {t:'i', s:[3,10], e:[4,5]}, {t:'t', s:[5,20], e:[6,5]}, {t:'h', s:[6,10], e:[10,1]} ], iLabel:'Pot up stored plants', src:'umn isu uw cornell illinois',
     desc:'The classic porch-pot and planter flower: sun-loving, forgiving of dry spells and blooming until frost. It is a tender Pelargonium, not the hardy perennial geranium.',
-    tip:'Plant after the last frost once the soil reaches 60°F — late May. Give at least 6–8 hours of sun, water when the top inch or two is dry, and deadhead. Before a hard freeze, bring pots in, root cuttings, or hang bare-root plants in a cool spot (45–55°F) and cut them back in March.' },
+    tip:'Plant after the last frost once the soil reaches 60°F — late May. Give at least 6–8 hours of sun, water when the top inch or two is dry, and deadhead. Before a hard freeze, bring pots in, root cuttings, or hang bare-root plants in a cool spot (45–55°F), then cut them back and pot them up in March. From seed, sow indoors in mid-January to mid-February.' },
   { id:'cuphea', name:'Cigar Plant (Cuphea)', latin:'Cuphea ignea', cat:'flower', diff:1, sun:'Full sun to part shade', spacing:'18–24 inches', days:'Blooms all season', water:'Moderate',
     bars:[ {t:'t', s:[5,25], e:[6,10]}, {t:'h', s:[6,10], e:[10,1]} ], src:'mobot isu cbg ncsu umn',
     desc:'Tubular red-orange flowers that hummingbirds and butterflies visit, blooming from planting until frost. A tropical grown as a summer annual, in beds or containers.',
@@ -1996,7 +1998,7 @@ const PLANTS = [
   { id:'columbine', name:'Columbine', latin:'Aquilegia canadensis (and hybrids)', cat:'flower', diff:1, sun:'Full sun to part shade', spacing:'12–18 inches', days:'Perennial · short-lived, self-sows', water:'Moderate',
     bars:[ {t:'t', s:[5,1], e:[6,15]}, {t:'h', s:[5,20], e:[6,25]} ], src:'uw mobot illinois isu umd',
     desc:'Wisconsin’s native red-and-yellow columbine nods in late spring, just as hummingbirds return. Plants are short-lived but reseed freely, and this species largely escapes the leaf miners that scar many hybrids.',
-    tip:'Plants often last only a few years, so let some seed heads ripen and self-sow; hybrids won’t come true from seed. Leaf miners leave winding trails that are mostly cosmetic, but pick off mined leaves early. Cut ragged plants back in late summer. The native species is much less bothered by them.' },
+    tip:'Plants often last only a few years, so let some seed heads ripen and self-sow; hybrids won’t come true from seed. Leaf miners leave winding trails that are mostly cosmetic, but pick off mined leaves early; the native species is much less bothered by them. Cut ragged plants back in late summer.' },
   { id:'primrose', name:'Primrose', latin:'Primula spp. (P. vulgaris, polyanthus, P. denticulata, P. japonica)', cat:'flower', diff:2, sun:'Part shade', spacing:'6–12 inches', days:'Perennial · blooms May–June', water:'Keep moist',
     bars:[ {t:'t', s:[5,1], e:[6,15]}, {t:'h', s:[5,5], e:[6,20]} ], src:'mobot cbg isu illinois',
     desc:'Cool-season perennials with bright spring flowers in yellow, pink, lilac or purple. They want part shade and steady moisture, and hardiness varies by type, so choose with Wausau’s zone 4b/5a winters in mind.',
@@ -2008,7 +2010,7 @@ const PLANTS = [
   { id:'penstemon', name:'Penstemon', latin:'Penstemon digitalis ‘Husker Red’', cat:'flower', diff:1, sun:'Full sun', spacing:'12–24 inches', days:'Perennial · blooms June', water:'Low once established',
     bars:[ {t:'t', s:[5,1], e:[6,15]}, {t:'h', s:[6,1], e:[7,1]} ], src:'uw cbg mobot wildflower isu illinois',
     desc:'A tough prairie-native beardtongue with burgundy spring foliage and white flower spikes in early summer that bees, butterflies and hummingbirds visit. Drought tolerant, and deer tend to leave it alone.',
-    tip:'Plant nursery starts in late May in full sun and well-drained soil; it grows in clay but rots where water stands. Foliage is deepest maroon in spring and fades to green by summer. Plants are somewhat short-lived, so let a few seedlings come up, though they may not be maroon.' },
+    tip:'Plant nursery starts in May in full sun and well-drained soil; it grows in clay but rots where water stands. Foliage is deepest maroon in spring and fades to green by summer. Plants are somewhat short-lived, so let a few seedlings come up, though they may not be maroon.' },
   { id:'obedient-plant', name:'Obedient Plant', latin:'Physostegia virginiana', cat:'flower', diff:1, sun:'Full sun to part shade', spacing:'24–36 inches', days:'Perennial · blooms late summer', water:'Moderate',
     bars:[ {t:'t', s:[5,1], e:[6,15]}, {t:'h', s:[8,1], e:[9,30]} ], tLabel:'Plant or divide', src:'uw psu mobot isu illinois',
     desc:'A native prairie perennial with pink flower spikes from August into fall. Nudge a flower sideways and it stays put a while, but the plant itself is not obedient: it spreads by rhizomes and seed.',
@@ -2016,7 +2018,7 @@ const PLANTS = [
   { id:'anise-hyssop', name:'Anise Hyssop', latin:'Agastache foeniculum', cat:'flower', diff:1, sun:'Full sun to part shade', spacing:'18–36 inches', days:'Perennial · short-lived, self-sows', water:'Low once established',
     bars:[ {t:'t', s:[5,1], e:[6,15]}, {t:'h', s:[7,10], e:[9,30]} ], src:'uw mobot isu illinois',
     desc:'A Wisconsin-native prairie mint with licorice-scented leaves and purple flower spikes that bumblebees, butterflies and hummingbirds work from midsummer into fall. Short-lived, but it reseeds freely.',
-    tip:'Set out nursery plants in late May, or sow seed barely covered, since it needs light to germinate. Full sun and good drainage suit it; wet soil invites root rot. Deadhead for more bloom, but leave a few spikes for reseeding and goldfinches. Leaves make tea.' },
+    tip:'Set out nursery plants in May, or sow seed barely covered, since it needs light to germinate. Full sun and good drainage suit it; wet soil invites root rot. Deadhead for more bloom, but leave a few spikes for reseeding. Leaves make tea.' },
   { id:'wild-bergamot', name:'Wild Bergamot', latin:'Monarda fistulosa', cat:'flower', diff:1, sun:'Full sun to part shade', spacing:'24–36 inches', days:'Perennial · blooms July–August', water:'Low once established',
     bars:[ {t:'t', s:[5,1], e:[6,15]}, {t:'h', s:[7,10], e:[9,5]} ], src:'uw cbg mobot isu illinois',
     desc:'A prairie native with lavender, globe-shaped flower heads that bees, butterflies and hummingbirds work all summer. Better on dry soil than red bee balm, but expect powdery mildew by late summer.',
@@ -2026,7 +2028,7 @@ const PLANTS = [
     desc:'Two compact native shrubs, Kalm’s St. John’s wort (a Great Lakes native) and shrubby St. John’s wort, covered in golden-yellow, pompom-stamened flowers from midsummer. Not the roadside weed of the same name.',
     warnTag:'Sap irritates skin',
     warn:'The sap, or eating the plant, can make skin sensitive to sunlight in some people; wear gloves when pruning.',
-    tip:'Plant container shrubs in spring and prune in early spring; both bloom on new wood. Don’t confuse them with common St. John’s wort (H. perforatum), a weedy invader that is toxic to grazing livestock. Missouri Botanical Garden lists Wisconsin among states calling it noxious, though the DNR’s NR 40 rule does not include it.' },
+    tip:'Plant container shrubs in spring and prune in early spring; both bloom on new wood. Don’t confuse them with common St. John’s wort (H. perforatum), a weedy invader that is toxic to grazing livestock; NC State says the leaves of Kalm’s St. John’s wort are toxic to farm animals too, so keep horses and livestock from browsing these shrubs. Missouri Botanical Garden lists Wisconsin among states calling it noxious, though the DNR’s NR 40 rule does not include it.' },
   { id:'cup-plant', name:'Cup Plant', latin:'Silphium perfoliatum', cat:'flower', diff:1, sun:'Full sun', spacing:'2–3 ft', days:'Perennial · blooms midsummer to fall', water:'Moderate to wet',
     bars:[ {t:'t', s:[5,1], e:[6,15]}, {t:'h', s:[7,15], e:[9,30]} ], src:'uw mobot illinois wildflower',
     desc:'A towering Wisconsin prairie native, 4 to 8 feet tall, with yellow daisy-like flowers from midsummer into fall. Its paired leaves fuse around the stem into cups that hold water and attract birds.',
@@ -2038,13 +2040,13 @@ const PLANTS = [
   { id:'mayapple', name:'Mayapple', latin:'Podophyllum peltatum', cat:'flower', diff:1, sun:'Shade to part shade', spacing:'9–12 inches', days:'Perennial · blooms in May', water:'Moderate',
     bars:[ {t:'t', s:[4,20], e:[5,20]}, {t:'h', s:[5,10], e:[5,31]}, {t:'t', s:[8,20], e:[9,20]} ], src:'uw mobot isu morton',
     desc:'A woodland native whose umbrella-like leaves emerge in spring and spread by rhizome into dense colonies, then vanish by midsummer.',
-    poison:{ parts:'All but the fully ripe fruit', eaten:'Can be fatal', symptoms:'Drooling, vomiting, diarrhea, headache, and fever.', skin:'Can cause sores; wear gloves', away:'Children, dogs, cats, horses' },
+    poison:{ parts:'All but the ripe fruit’s flesh; seeds too', eaten:'Can be fatal', symptoms:'Drooling, vomiting, diarrhea, headache, and fever.', skin:'Can cause sores; wear gloves', away:'Children, dogs, cats, horses' },
     tip:'Set potted plants in early spring, or move dormant rhizomes in late summer or fall. Give it rich, moist shade and room: it spreads into colonies, goes dormant by midsummer, and is not a good border plant. Seed needs three months of cold and takes 4–5 years.' },
   { id:'bloodroot', name:'Bloodroot', latin:'Sanguinaria canadensis', cat:'flower', diff:2, sun:'Shade to part shade', spacing:'6 inches', days:'Perennial · blooms early spring', water:'Keep moist',
     bars:[ {t:'h', s:[4,20], e:[5,10]}, {t:'t', s:[4,25], e:[5,25]}, {t:'t', s:[8,15], e:[9,15]} ], src:'uw isu mobot illinois',
     desc:'A spring ephemeral: white flowers open for about two weeks in early spring, and the leaves fade by midsummer. Every part bleeds red-orange sap when cut.',
-    poison:{ parts:'The root', eaten:'Large amounts: heart failure', symptoms:'Nausea, vomiting, diarrhea, dizziness, and fainting.', skin:'Sap irritates; wear gloves', away:'Children and pets' },
-    tip:'Buy from reputable growers that don’t dig wild plants. Plant pots in spring, or move established clumps as they start to go dormant in summer, rhizomes about 6 inches apart and no more than an inch deep. Wear gloves when dividing; it can take a year or more to re-establish.' },
+    poison:{ parts:'The root', eaten:'Can be fatal', symptoms:'Nausea, vomiting, diarrhea, dizziness, fainting, and heart failure.', skin:'Sap irritates; wear gloves', away:'Children and pets' },
+    tip:'Buy from reputable growers that don’t dig wild plants. Plant pots in spring, or move established clumps in late summer as they go dormant (mark the spot before the leaves vanish), rhizomes about 6 inches apart and no more than an inch deep. Wear gloves when dividing; it can take a year or more to re-establish.' },
   { id:'wild-ginger', name:'Wild Ginger', latin:'Asarum canadense', cat:'flower', diff:1, sun:'Shade to part shade', spacing:'12–24 inches', days:'Perennial', water:'Keep moist',
     bars:[ {t:'t', s:[4,20], e:[5,20]}, {t:'h', s:[5,1], e:[5,31]} ], tLabel:'Plant or divide', src:'uw illinois isu mobot',
     desc:'A native groundcover for shade with heart-shaped leaves, 6 to 12 inches tall, spreading slowly by rhizomes. It is not related to culinary ginger, despite its ginger-scented root.',
@@ -2074,9 +2076,9 @@ const PLANTS = [
   { id:'bugbane', name:'Bugbane', latin:'Actaea racemosa (black cohosh) and A. simplex', cat:'flower', diff:1, sun:'Part shade to full shade', spacing:'24–36 inches', days:'Perennial · blooms midsummer', water:'Keep soil evenly moist',
     bars:[ {t:'t', s:[4,25], e:[6,5]}, {t:'h', s:[7,10], e:[8,20]}, {t:'t', s:[8,15], e:[9,5]} ], src:'mobot morton ncsu wildflower isu',
     desc:'A tall shade plant with deeply divided leaves and slender white flower spikes that rise 4 to 6 feet in midsummer. Black cohosh, long sold as Cimicifuga, is native to eastern North America and hardy to zone 3; A. simplex is hardy to zone 4 and blooms later, into September.',
-    poison:{ parts:'Mostly the roots', eaten:'Upset stomach, dizziness', symptoms:'Nausea, vomiting, dizziness, and headache.', skin:'Not known to irritate', away:'Children and pets' },
+    poison:{ parts:'Roots and berries most', eaten:'Upset stomach, dizziness', symptoms:'Nausea, vomiting, dizziness, headache, and a burning mouth. NC State warns that large amounts can be fatal.', skin:'Not known to irritate', away:'Children and pets' },
     tip:'Give it part to full shade and rich soil that stays moist; the leaf edges brown if the soil dries out. It’s slow to settle in, so expect a modest first year or two before it reaches full size. The tall spikes can lean toward the light and may need a stake, so plant it out of strong wind. Deer tend to leave it alone.' },
-  { id:'japanese-anemone', name:'Japanese Anemone', latin:'Anemone × hybrida, A. hupehensis, and grape-leaf anemone, A. tomentosa ‘Robustissima’', cat:'flower', diff:1, sun:'Part shade (sun if kept moist)', spacing:'24–36 inches', days:'Perennial · blooms late summer to fall', water:'Evenly moist, not wet in winter',
+  { id:'japanese-anemone', name:'Japanese Anemone', latin:'Anemone × hybrida, A. hupehensis, and grape-leaf anemone, A. tomentosa ‘Robustissima’ (syn. Eriocapitella)', cat:'flower', diff:1, sun:'Part shade (sun if kept moist)', spacing:'24–36 inches', days:'Perennial · blooms late summer to fall', water:'Evenly moist, not wet in winter',
     bars:[ {t:'t', s:[5,1], e:[6,5]}, {t:'h', s:[8,15], e:[10,1]} ], src:'uw mobot illinois morton ncsu',
     desc:'Pink or white cup-shaped flowers on wiry 3- to 4-foot stems from mid-August into fall, above a low mound of grape-like leaves. Most kinds are hardy to zone 4, and grape-leaf anemone (‘Robustissima’) is usually rated the hardiest.',
     poison:{ parts:'All parts, when fresh', eaten:'Mouth pain, vomiting', symptoms:'Painful irritation of the mouth, vomiting, and diarrhea.', skin:'Sap irritates; wear gloves', away:'Children and pets' },
@@ -2084,7 +2086,7 @@ const PLANTS = [
   { id:'brunnera', name:'Brunnera', latin:'Brunnera macrophylla', cat:'flower', diff:1, sun:'Shade to part shade', spacing:'12–18 inches', days:'Perennial · blooms in spring', water:'Moist, well-drained',
     bars:[ {t:'t', s:[4,25], e:[6,5]}, {t:'h', s:[5,5], e:[6,5]}, {t:'t', s:[8,15], e:[9,5]} ], tLabel:'Plant or divide', src:'uw isu umn morton mobot',
     desc:'Also called Siberian bugloss. Heart-shaped leaves, frosted silver in ‘Jack Frost’, brighten shade from spring to fall, and airy sprays of tiny forget-me-not-blue flowers float above them in May.',
-    tip:'Hardy to zone 3. Give it moist, well-drained soil out of hot afternoon sun; dry soil browns the leaves. Divide as growth resumes in spring or by late August. Leave old leaves on over winter and tidy up in spring. Deer and rabbits leave it alone. ‘Jack Frost’ won’t come true from seed.' },
+    tip:'Hardy to zone 3. Give it moist, well-drained soil out of hot afternoon sun; dry soil browns the leaves. Divide as growth resumes in spring or by early September. Leave old leaves on over winter and tidy up in spring. Deer and rabbits leave it alone. ‘Jack Frost’ won’t come true from seed.' },
   { id:'tall-sedum', name:'Tall Sedum', latin:'Hylotelephium ‘Herbstfreude’ (Sedum ‘Autumn Joy’) and other upright stonecrops', cat:'flower', diff:1, sun:'Full sun', spacing:'18–24 inches', days:'Perennial · blooms late summer into fall', water:'Low once established',
     bars:[ {t:'t', s:[5,1], e:[6,15]}, {t:'h', s:[8,20], e:[10,5]} ], tLabel:'Plant or divide', src:'uw umn isu mobot ndsu',
     desc:'Flat flower heads open pink in late summer, deepen to rose-red, then age to coppery rust and stand through winter. An early-fall nectar stop for bees, butterflies and migrating monarchs.',
@@ -3189,8 +3191,9 @@ function followsYear(p, b) {
   const first = Math.min(...p.bars.filter(x => x.t !== 'h').map(x => dayIndex(x.s[0], x.s[1])));
   return dayIndex(b.s[0], b.s[1]) < first;
 }
+const ownLabel = (p, b) => b.t === 't' ? p.tLabel : b.t === 'i' ? p.iLabel : null;
 function barLabel(p, b) {
-  if (b.t === 't' && p.tLabel) return p.tLabel;
+  if (ownLabel(p, b)) return ownLabel(p, b);
   if (b.t !== 'h') return BAR_TYPES[b.t].label;
   if (p.hLabel) return p.hLabel;
   return followsYear(p, b) ? `Harvest the following ${b.s[0] <= 5 ? 'spring' : 'summer'}` : H_LABEL[p.cat];
@@ -3222,6 +3225,8 @@ const fmt = (md) => {
   return s;
 };
 // "24–36 inches", "60–80 days": a number and its unit never part at a line break
+// after New Year the spring ahead is this one
+const springWord = (now = new Date()) => now.getMonth() < 5 ? 'this spring' : 'next spring';
 const units = s => String(s).replace(/(\d) (?=(inch|inches|feet|foot|days?|weeks?|years?)\b)/g, '$1\u00a0');
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const listJoin = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1];
@@ -3449,7 +3454,7 @@ function renderPulse() {
     msg = open ? `Past Wausau’s ~Oct 1 first-frost date — still open for planting: ${open}.`
       : 'Past Wausau’s ~Oct 1 first-frost date — this year’s planting windows have closed, so next year’s plans start now.';
   } else {
-    msg = `The garden is resting — ${plural(until(new Date(y + 1, LAST_FROST.m - 1, LAST_FROST.d)), 'day')} until next spring’s ~May 15 last-frost date.`;
+    msg = `The garden is resting — ${plural(until(new Date(y + 1, LAST_FROST.m - 1, LAST_FROST.d)), 'day')} until ${springWord()}’s ~May 15 last-frost date.`;
   }
   el.textContent = msg;
   setMastLead();
@@ -3646,8 +3651,8 @@ function renderCalendar() {
     longText = openIn ? `Showing ${openIn < openAll ? `<b>${openIn} of the ${openAll}</b> plants open now, the soonest to close${soonLong ? ',' : ''}` : `the <b>${plural(openIn, 'plant')}</b> open now`}${soonLong ? ` and ${soonLong}` : ''}`
       : soonLong ? `Showing <b>${soonLong}</b>` : 'Showing your starred plants';
   } else if (isShort) {
-    shortText = nw(`First <b>${plants.length - (FAVS.size ? plants.filter(p => FAVS.has(p.id)).length : 0)}</b> to open next spring`);
-    longText = 'Showing the first plants to open next spring';
+    shortText = `First <b>${plants.length - (FAVS.size ? plants.filter(p => FAVS.has(p.id)).length : 0)}</b> to open ${nw(springWord())}`;
+    longText = `Showing the first plants to open ${springWord()}`;
   }
   if (stars && shortText !== 'your starred plants') { shortText += ', plus starred'; longText += stars; }
   const shown = isShort ? shortText
@@ -3995,7 +4000,7 @@ function refreshNowChips() {
 // A plant's next planting step in Wausau. Open now: "Plant cloves · through Oct 25"; coming up: "Plant cloves ·
 // Oct 1–25"; this season's windows over: next year's first step, marked "next year" (cards show it under cardWhen).
 // a window's step in a sentence: "plant cloves", "start indoors", "direct sow"
-function stepName(p, b) { return (b.t === 't' && p.tLabel ? p.tLabel : BAR_SHORT[b.t]).toLowerCase(); }
+function stepName(p, b) { return (ownLabel(p, b) || BAR_SHORT[b.t]).toLowerCase(); }
 // The one way the tool words a deadline: "through Oct 25", or "through today" on the last day. Inside a week, This
 // Week and the welcome note also say how long is left ("3 days left"), in place of the old, vaguer warning.
 const dueDate = (b, left) => left ? fmt(b.e) : 'today';
@@ -4052,7 +4057,7 @@ function nextStep(p, now = new Date()) {
   const bars = p.bars.filter(b => b.t !== 'h').sort((a, b) => dayIndex(a.s[0], a.s[1]) - dayIndex(b.s[0], b.s[1]));
   const cur = bars.find(b => dayIndex(b.e[0], b.e[1]) >= t), b = cur || bars[0];
   if (!b) return null;
-  const label = b.t === 't' && p.tLabel ? p.tLabel : BAR_SHORT[b.t];
+  const label = ownLabel(p, b) || BAR_SHORT[b.t];
   const open = cur && dayIndex(b.s[0], b.s[1]) <= t;
   const dates = (open ? `through ${dueDate(b, dayIndex(b.e[0], b.e[1]) - t)}` : b.s[0] === b.e[0] ? `${fmt(b.s)}–${b.e[1]}` : `${fmt(b.s)}–${fmt(b.e)}`)
     + (!cur ? ' next year' : '');
@@ -4065,7 +4070,7 @@ function cardWhen(p, now = new Date()) {
   const { o, live } = statusParts(p, now);
   if (live) return { b: live.b, label: live.label, dates: live.dates };
   const st = nextStep(p, now);
-  if (o && st && st.b !== o.b) return { b: o.b, label: o.b.t === 't' && p.tLabel ? p.tLabel : BAR_SHORT[o.b.t], dates: `through ${dueDate(o.b, o.daysLeft)}` };
+  if (o && st && st.b !== o.b) return { b: o.b, label: ownLabel(p, o.b) || BAR_SHORT[o.b.t], dates: `through ${dueDate(o.b, o.daysLeft)}` };
   return st;
 }
 function cardHTML(p) {
@@ -4616,7 +4621,7 @@ function openModal(id, updateHash = true, opener = null) {
     <div class="spec-grid">
       <div class="spec"><div class="k">Sun</div><div class="v">${p.sun}</div></div>
       <div class="spec"><div class="k">Spacing</div><div class="v">${units(p.spacing)}</div></div>
-      <div class="spec"><div class="k">${p.cat === 'veg' || (p.cat === 'herb' && /^\d/.test(p.days)) ? 'Time to harvest' : 'Season'}</div><div class="v">${units(p.days)}</div></div>
+      <div class="spec"><div class="k">${p.cat === 'veg' || (p.cat === 'herb' && /^\d/.test(p.days)) ? 'Time to harvest' : 'Season'}</div><div class="v">${units(p.days.replace(/^(\d+(?:–\d+)?)(?= |$)/, '$1 days'))}</div></div>
       <div class="spec"><div class="k">Water</div><div class="v">${units(p.water)}</div></div>
     </div>
     <div class="tipbox"><b>Zone 4b/5a tip:</b> ${units(p.tip)}</div>
@@ -4996,17 +5001,17 @@ function frostMath(now) {
 }
 const MONTH_TASKS = {
   1:['Order seeds while catalogs have stock — short-season varieties sell out first.','Check stored dahlia tubers and gladiolus corms for rot.'],
-  2:['Start onion and leek seeds indoors under lights late this month.','Prune apple trees and summer-flowering shrubs while fully dormant on a mild day — leave lilacs and other spring bloomers until right after they flower unless you’re willing to give up some of this year’s blooms.'],
-  3:['Start peppers indoors (late March to early April) and petunias under lights.','Sharpen tools, service the mower, and test old seed for germination on a damp paper towel.'],
-  4:['Start broccoli and marigolds indoors early this month, and tomatoes by mid-month.','Direct sow peas, spinach, and radishes as soon as soil can be worked.','Rake beds and top-dress with compost once soil dries enough to crumble.'],
+  2:['Start onion seeds indoors under lights late this month, or plan on sets in late April.','Prune apple trees and summer-flowering shrubs while fully dormant on a mild day — leave lilacs and other spring bloomers until right after they flower unless you’re willing to give up some of this year’s blooms.'],
+  3:['Start petunias and parsley under lights and pot up begonia tubers; peppers wait for early April.','Sharpen tools, service the mower, and test old seed for germination on a damp paper towel.'],
+  4:['Start peppers, broccoli, and marigolds indoors early this month, and tomatoes from mid-month.','Direct sow peas, spinach, and radishes as soon as soil can be worked.','Rake beds and top-dress with compost once soil dries enough to crumble.'],
   5:['Harden off seedlings for 10–14 days before transplanting: set them outside a little longer each day.','Plant potatoes, onion sets, and hardy perennials now.','Hold frost-tender crops (tomatoes, basil, impatiens) until their planting windows open in late May and early June — and watch the forecast, not just the calendar.'],
-  6:['Transplant tomatoes, peppers, and basil in the first two weeks.','Direct sow beans, cucumbers, zucchini, corn, and zinnias.','Mulch beds once soil is fully warm to hold moisture and block weeds.'],
+  6:['Transplant tomatoes, peppers, and basil in the first two weeks.','Direct sow beans, cucumbers, zucchini, and zinnias, and get corn in by June 5.','Mulch beds once soil is fully warm to hold moisture and block weeds.'],
   7:['Water deeply — 1 inch or more per week when rain falls short.','Sow a fall crop of broccoli and keep succession-sowing lettuce in part shade.','Deadhead annuals weekly to keep blooms coming.'],
   8:['Harvest daily: beans, zucchini, cucumbers, and tomatoes peak now.','Sow spinach and lettuce for fall — cool nights make the best salad greens.','Stop fertilizing perennials so they can toughen up for winter.'],
   9:['Watch nighttime lows — cover tomatoes and peppers for a light frost, and pick them before a hard freeze.','Plant peonies and divide crowded daylilies; order garlic now for October planting.','Bring in every last basil leaf before the first cold night.'],
-  10:['Harvest pumpkins and squash before a hard freeze, keeping stems on.','Leave coneflower seed heads for the goldfinches; kale gets sweeter with every frost.','Empty, clean, and store pots and hoses before hard freezes settle in.'],
+  10:['Harvest pumpkins and squash before a hard freeze, keeping stems on.','Plant garlic cloves by October 25 and mulch them with straw.','Leave coneflower seed heads for the goldfinches; kale gets sweeter with every frost.','Empty, clean, and store pots and hoses before hard freezes settle in.'],
   11:['Mulch perennial crowns after the ground begins to freeze.','Sketch next year’s beds while this season is fresh in your mind.'],
-  12:['Rest. Recruit the seed catalogs from the mailbox and dream of May.']
+  12:['Rest. Rescue the seed catalogs from the mailbox and dream of May.']
 };
 // NWS names nights "Tonight", "Overnight", or "Sunday Night"; in a sentence they read "tonight", "Sunday night"
 const nightName = n => !n ? '' : /^(Tonight|Overnight)$/.test(n) ? n.toLowerCase() : n.replace(/ Night$/, ' night');
@@ -5068,7 +5073,7 @@ const COVER_LIMIT = 'Covers buy only a few degrees; below about 28°F they usual
 // What a hard freeze leaves standing, only where at least two Extension services agree (sources.html#freeze). In
 // spring none of the tables has peas, spinach, radishes, or onions surviving 28°F unharmed, so they're covered too.
 const SPRING_FREEZE_HARDY = 'Cover peas, spinach, radishes, onions, and lettuce too: a hard freeze can damage their leaves. Frost can kill potato tops, but they usually regrow from the tuber.';
-const FALL_FREEZE_HARDY = 'Kale, Brussels sprouts, and cabbage usually come through a hard freeze. Carrots, Swiss chard, lettuce, and cauliflower take only a light frost, so harvest them before the freeze. Garlic planted for next year stays in the ground.';
+const FALL_FREEZE_HARDY = 'Bring in pumpkins and winter squash, stems on, before the freeze. Kale, Brussels sprouts, and cabbage usually come through it. Swiss chard, lettuce, and cauliflower take only a light frost, so harvest them first; carrots keep in the ground under a straw mulch until the soil freezes. Garlic planted for next year stays in the ground.';
 // the tender crops being picked today, for a fall hard freeze: "tomatoes and peppers"
 function pickingNow(now) {
   return TENDER_LEAD.filter(([id]) => { const x = PLANT_BY_ID[id]; if (!x || x.cat === 'flower') return false; const l = liveSeason(x, now); return l && !l.soon; }).map(([, w]) => w);
@@ -5123,9 +5128,13 @@ function adviceFor(now, minLow, coldName = null, frost = null, riskWhen = null, 
     if (cold) return { icon:'⚠', color:'var(--status-warn)', frost:true, early:true, steps, head:`Frost possible ${headWhen} — bring seedlings in`,
       body:`${why} Bring in seedlings you’re hardening off${coverWhen ? ` ${coverWhen}` : ''}, and cover anything you’ve just transplanted.`,
       after: freezeLater ? `${before('bring seedlings and potted plants inside')} ${SPRING_FREEZE_HARDY} Tomatoes, peppers, and annual flowers wait for the ~May 15 last-frost date.`
-        : 'Peas, spinach, lettuce, radishes, potatoes, and onions can take a light frost; tomatoes, peppers, and annual flowers wait for the ~May 15 last-frost date.' };
+        : 'Peas, spinach, lettuce, radishes, and onions can take a light frost, and potato tops that get nipped regrow; tomatoes, peppers, and annual flowers wait for the ~May 15 last-frost date.' };
+    // named from the windows open today, so the front never invites a crop out ahead of its own calendar row
+    const out = PLANTS.filter(p => p.cat === 'veg' && openBarsFor(p, now).some(o => o.b.t !== 'i')).map(sentenceName);
+    const goOut = !out.length ? 'Peas and radishes go out from April 20, as soon as the soil can be worked'
+      : out.length > 6 ? `Hardy crops like ${listJoin(out.slice(0, 5))} can go out` : `${capFirst(listJoin(out))} can go out`;
     return { icon:'🌱', color:'var(--c-sow)', head:'Early season — hardy crops only',
-      body:`We’re still before Wausau’s ~May 15 last-frost date. Peas, spinach, lettuce, radishes, potatoes, and onions can go out; keep tomatoes, peppers, and annual flowers inside.${lowNote}` };
+      body:`We’re still before Wausau’s ~May 15 last-frost date. ${goOut}; keep tomatoes, peppers, and annual flowers inside.${lowNote}` };
   }
   if (cold) {
     if (m <= 6) {
@@ -5347,6 +5356,11 @@ function dailyCards(periods) {
   }
   return days.slice(0, 7);
 }
+// what's falling, from the forecast's own words: "snow 60%", "rain 40%", or "precip" for a mix or freezing rain
+const wetWord = c => /snow|flurr/i.test(c) && !/rain|sleet|freezing|drizzle|mix/i.test(c) ? 'snow' : /snow|flurr|sleet|freezing|ice|wintry|mix/i.test(c) ? 'precip' : 'rain';
+// Frost and freeze flags run mid-April through October, as the front's alerts do: in a Wausau winter every night is a
+// hard freeze, and seven red cards under "The garden is asleep" teach readers to skip the flag (v1.80).
+const frostFlagSeason = (now = new Date()) => { const m = now.getMonth() + 1; return (m > 4 || (m === 4 && now.getDate() >= 15)) && m <= 10; };
 // the frost tag's snowflake, drawn rather than an emoji
 const FLAKE = '<svg class="flake" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 6L6.00 0.90M7.35 3.50L6.00 2.30L4.65 3.50M6 6L10.42 3.45M8.84 5.92L9.20 4.15L7.49 3.58M6 6L10.42 8.55M7.49 8.42L9.20 7.85L8.84 6.08M6 6L6.00 11.10M4.65 8.50L6.00 9.70L7.35 8.50M6 6L1.58 8.55M3.16 6.08L2.80 7.85L4.51 8.42M6 6L1.58 3.45M4.51 3.58L2.80 4.15L3.16 5.92" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const shortTime = t => { const d = new Date(t); return isFinite(d) ? WHEN_FMT.format(d) : ''; };
@@ -5373,17 +5387,20 @@ function renderForecast(periods, updated, note) {
     '<div class="wx-grid">' + dailyCards(periods).map(d => {
       const lead = d.day || d.night;
       // the low turns red at frost level, or when NWS expects frost after it
-      const coldLow = !!(d.night && (d.night.temp <= 36 || frostAt.has(d.night)));
-      const frosty = coldLow || (!!d.day && frostAt.has(d.day)), hardLow = !!(d.night && d.night.temp <= HARD_FREEZE);
-      const pop = Math.max(d.day && d.day.pop !== null ? d.day.pop : 0, d.night && d.night.pop !== null ? d.night.pop : 0);
+      const flags = frostFlagSeason();
+      const coldLow = flags && !!(d.night && (d.night.temp <= 36 || frostAt.has(d.night)));
+      const frosty = flags && (coldLow || (!!d.day && frostAt.has(d.day))), hardLow = !!(d.night && d.night.temp <= HARD_FREEZE);
+      // the chance of rain or snow is the day's or the night's, whichever is higher, named for that half's weather
+      const dayPop = d.day && d.day.pop !== null ? d.day.pop : 0, nightPop = d.night && d.night.pop !== null ? d.night.pop : 0;
+      const pop = Math.max(dayPop, nightPop), wet = wetWord((nightPop > dayPop ? d.night : lead).cond) + ` ${pop}%` + (d.day && nightPop > dayPop && dayPop < 20 ? ' overnight' : '');
       const hi = d.day ? `<span class="hi"><span class="sr-only">High </span>${d.day.temp}°</span>` : '';
       const lo = d.night ? `<span class="lo"><span class="sr-only">${d.day ? ', low ' : 'Low '}</span>${d.night.temp}°</span>` : '';
       return `<div class="wx-card${frosty ? ' frosty' : ''}${coldLow ? ' cold-low' : ''}">
         <div class="wxi" aria-hidden="true">${wxIcon(lead.cond, !!d.day)}</div>
         <div class="day">${escq(d.name)}</div>
         <div class="temp">${hi}${lo}</div>
-        <div class="cond">${escq(lead.cond)}${pop >= 20 ? `<span class="rain"> · rain ${pop}%</span>` : ''}${frosty ? `<span class="frost"> · <span class="fz">${FLAKE}${hardLow ? 'hard freeze' : 'frost'}</span>${hardLow ? '' : ` ${d.night && dawnOf.has(d.night) ? byDawn(dawnOf.get(d.night)) : 'risk'}`}</span>`
-          : d.day && dawnDays.has(d.day) ? '<span class="dawn"> · frost at dawn: cover the night before</span>' : ''}</div>
+        <div class="cond">${escq(lead.cond)}${pop >= 20 ? `<span class="rain"> · ${wet}</span>` : ''}${frosty ? `<span class="frost"> · <span class="fz">${FLAKE}${hardLow ? 'hard freeze' : 'frost'}</span>${hardLow ? '' : ` ${d.night && dawnOf.has(d.night) ? byDawn(dawnOf.get(d.night)) : 'risk'}`}</span>`
+          : flags && d.day && dawnDays.has(d.day) ? '<span class="dawn"> · frost at dawn: cover the night before</span>' : ''}</div>
       </div>`;
     }).join('') + '</div>' +
     `<p class="wx-src">National Weather Service forecast for Wausau${updStr ? `, updated ${updStr}` : ''}.${stale ? ' <b>NWS hasn’t refreshed this forecast in over 12 hours, so it may be out of date.</b>' : ''}</p>`;
@@ -5521,7 +5538,7 @@ function renderWindows() {
     el.innerHTML = `<div class="task-list windows">
       <h3>Planting windows</h3>
       <div class="task"><div class="dot"></div><span>The outdoor season is paused — the calendar picks back up in March, ${plural(days, 'day')} from now.</span></div>
-      <h4>First up next spring</h4>` +
+      <h4>First up ${springWord()}</h4>` +
       firstUp.map(w => row(w, `opens ${fmt(w.b.s)}`)).join('') + '</div>';
     return;
   }
@@ -5782,12 +5799,20 @@ function applyPrototype() {
 }
 
 // ---------- embed support (iframe auto-height + host scrolling, WPR standard messages) ----------
-let lastEmbedH = 0;
+// The height is rounded up: scrollHeight rounds a 1844.49px page down to 1844, a frame that tall is half a pixel short,
+// and on a 150% display the scrollbar that follows narrows the page, re-wraps a line and changes the height, round and
+// round (v1.80). If a host still flip-flops between two heights, the taller one is held.
+let lastEmbedH = 0, prevEmbedH = 0, embedFlips = 0, embedFlipAt = 0;
 function postEmbedHeight() {
   if (!EMBEDDED) return;
-  let h = document.body.scrollHeight;
+  let h = Math.ceil(Math.max(document.body.scrollHeight, document.body.getBoundingClientRect().height));
   if (isModalOpen()) h = Math.max(h, Math.ceil(document.getElementById('modal').getBoundingClientRect().bottom + window.scrollY + 24));
   if (h && h !== lastEmbedH) {
+    const t = Date.now();
+    embedFlips = h === prevEmbedH && t - embedFlipAt < 1000 ? embedFlips + 1 : 0;
+    embedFlipAt = t;
+    if (embedFlips >= 3 && h < lastEmbedH) return;
+    prevEmbedH = lastEmbedH;
     lastEmbedH = h;
     try { window.parent.postMessage({ type: 'wpr-embed-height', id: 'wausau-grower', height: h }, '*'); } catch (e) {}
   }

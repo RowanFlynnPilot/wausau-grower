@@ -402,7 +402,7 @@ def test_seasons(s, browser, base):
         s.check(pulse in got_pulse, f"seasons/{tag}: pulse '{got_pulse}'")
         month = when.month
         if month in (1, 11):
-            s.check("First up next spring" in page.evaluate("document.getElementById('wx-windows').textContent"), f"seasons/{tag}: off-season windows")
+            s.check(f"First up {'this' if when.month < 6 else 'next'} spring" in page.evaluate("document.getElementById('wx-windows').textContent"), f"seasons/{tag}: off-season windows")
             s.check(page.evaluate("getComputedStyle(document.getElementById('legend-today')).display") == "none", f"seasons/{tag}: no today marker")
         if month == 3:
             body = page.evaluate("document.querySelector('.wx-status p').textContent")
@@ -3513,9 +3513,122 @@ def test_quick_wins_v179(s, browser, base):
     ctx.close()
 
 
+
+def test_launch_state_v180(s, browser, base):
+    # v1.80, the pre-launch review. The tool goes live in late November, a state no earlier round looked at:
+    # the phone calendar header fits, the winter forecast calls snow snow and keeps its frost flags for the growing
+    # season, an embed never fights its own scrollbar, and the guide text matches what its sources say.
+    winter = central(2026, 11, 26)
+    for w in (390, 375, 360, 320):
+        ctx, page, errors, _ = open_page(browser, base, when=winter, low=14, viewport={"width": w, "height": 740}, mobile=True)
+        m = page.evaluate("""() => { const d = document.documentElement, seg = document.querySelector('.cal-head .seg').getBoundingClientRect(),
+          card = document.querySelector('.cal-head').parentElement.getBoundingClientRect();
+          return { over: d.scrollWidth - d.clientWidth, out: Math.round(seg.right - card.right), count: document.querySelector('.cal-head .cal-count').textContent }; }""")
+        s.check(m["over"] <= 0 and m["out"] <= 0 and m["count"] == "First 6 to open next spring",
+                f"off-season phone ({w}px): the count wraps and Chart/List stays inside its card, no sideways scroll ({m})")
+        ctx.close()
+    ctx, page, errors, _ = open_page(browser, base, when=central(2027, 1, 12), low=5, viewport={"width": 375, "height": 740}, mobile=True)
+    jan = page.evaluate("[document.querySelector('.cal-head .cal-count').textContent, document.getElementById('season-pulse').textContent]")
+    s.check(jan[0] == "First 6 to open this spring", f"after New Year the spring ahead is this spring ({jan})")
+    ctx.close()
+
+    # the winter forecast: lows without flags, and precipitation named for what's falling
+    ctx, page, errors, _ = open_page(browser, base, path="/index.html#weather", when=winter, low=14)
+    q = page.evaluate
+    cards = q("[...document.querySelectorAll('.wx-card')].map(c => [c.className, c.textContent.replace(/\\s+/g, ' ').trim()])")
+    s.check(not [c for c in cards if "frosty" in c[0] or "cold-low" in c[0] or "freeze" in c[1] or "frost" in c[1]],
+            f"winter forecast: no frost or freeze flags while nothing tender is out ({cards[0]})")
+    wet = q("""() => { const P = (name, day, temp, cond, pop) => ({ name, isDaytime: day, temp, cond, pop });
+      renderForecast([P('Today', true, 30, 'Snow Likely', 60), P('Tonight', false, 12, 'Chance Snow Showers', 40),
+        P('Friday', true, 34, 'Mostly Sunny', 10), P('Friday Night', false, 27, 'Freezing Rain then Light Rain', 90),
+        P('Saturday', true, 40, 'Rain Showers', 50), P('Saturday Night', false, 33, 'Cloudy', 10)], new Date().toISOString(), null);
+      return [...document.querySelectorAll('.wx-card')].map(c => (c.querySelector('.rain') || { textContent: '' }).textContent.replace(/^\\s*·\\s*/, '')); }""")
+    s.check(wet[:3] == ["snow 60%", "precip 90% overnight", "rain 50%"], f"forecast: snow is snow, a mix is precip, and a night's chance says overnight ({wet})")
+    ctx.close()
+    ctx, page, errors, _ = open_page(browser, base, path="/index.html#weather", when=central(2026, 10, 10), low={0: 33, 3: 26})
+    fall = page.evaluate("""({ flags: [...document.querySelectorAll('.wx-card.frosty')].length, text: document.querySelector('.wx-status').textContent })""")
+    s.check(fall["flags"] == 2 and "Bring in pumpkins and winter squash, stems on, before the freeze." in fall["text"]
+            and "carrots keep in the ground under a straw mulch" in fall["text"],
+            f"fall freeze: the flags are back in season, and the front brings in squash and leaves carrots ({fall['flags']})")
+    ctx.close()
+    ctx, page, errors, _ = open_page(browser, base, path="/index.html#weather", when=central(2027, 4, 16), low=45)
+    early = page.evaluate("document.querySelector('.wx-status').textContent")
+    s.check("Spinach can go out" in early and "potatoes" not in early, f"early season: the front names only crops whose windows are open ({early[:160]})")
+    ctx.close()
+
+    # an embed's frame is never a fraction of a pixel short: no inner scrollbar, no resize loop, at 125% and 150%
+    for dsf in ("1.25", "1.5"):
+        scaled = browser.browser_type.launch(ignore_default_args=["--hide-scrollbars"], args=["--force-device-scale-factor=" + dsf])
+        try:
+            # a host article the suite writes itself (the embed test page in the project folder isn't published)
+            ctx, page, errors, _ = open_page(scaled, base, when=winter, low=14)
+            page.set_content(f"""<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+              <body style="margin:0;background:#fff;font-family:sans-serif"><div style="max-width:900px;margin:0 auto;padding:40px 20px">
+              <h1>Ask a Master Gardener</h1><p>Article text.</p>
+              <iframe id="wausau-grower" src="{base}/index.html" style="width:100%;min-height:900px;border:0" allow="clipboard-write; web-share"></iframe>
+              <p>After the embed.</p></div>
+              <script>
+                window.__heights = [];
+                addEventListener('message', e => {{
+                  if (!e.data || e.data.id !== 'wausau-grower' || e.data.type !== 'wpr-embed-height') return;
+                  __heights.push(e.data.height); document.getElementById('wausau-grower').style.height = e.data.height + 'px';
+                }});
+              </script></body></html>""")
+            page.wait_for_function("() => __heights.length > 0")
+            frame = next(f for f in page.frames if f is not page.main_frame and f.url.startswith(base))
+            frame.wait_for_function("() => document.querySelectorAll('.pcard').length === PLANTS.length")
+            page.wait_for_timeout(2200)
+            bad = []
+            for tab in ("tab-calendar", "tab-weather", "tab-ask"):
+                frame.click("#" + tab)
+                page.wait_for_timeout(1200)
+                n0 = page.evaluate("__heights.length")
+                page.wait_for_timeout(1500)
+                inner = frame.evaluate("({ bar: innerWidth - document.documentElement.clientWidth, h: document.body.getBoundingClientRect().height })")
+                m = {"msgs": page.evaluate("__heights.length") - n0, "bar": inner["bar"],
+                     "short": round(inner["h"] - page.evaluate("document.getElementById('wausau-grower').getBoundingClientRect().height"), 2)}
+                if m["msgs"] > 1 or m["bar"] > 0 or m["short"] > 0.01:
+                    bad.append((tab, m))
+            s.check(not bad, f"embed at {dsf}x: the frame is as tall as its page on every tab, with no scrollbar and no resize loop ({bad})")
+            ctx.close()
+        finally:
+            scaled.close()
+
+    # guide text and labels that now match their sources
+    ctx, page, errors, _ = open_page(browser, base)
+    q = page.evaluate
+    data = q("""() => { const P = id => PLANT_BY_ID[id]; return {
+      days: (openModal('tomato'), [...document.querySelectorAll('#modal .spec')].map(x => x.textContent).find(t => t.startsWith('Time to harvest'))),
+      geranium: barLabel(P('geranium'), P('geranium').bars[0]), begonia: barLabel(P('begonia'), P('begonia').bars[0]),
+      marigold: P('marigold').bars.map(b => b.t).join(''), mayapple: P('mayapple').poison.parts, bloodroot: P('bloodroot').poison.eaten,
+      bugbane: P('bugbane').poison.symptoms, garlic: P('garlic').desc, march: MONTH_TASKS[3].join(' '), october: MONTH_TASKS[10].join(' ') }; }""")
+    s.check(data["days"] == "Time to harvest60–80\u00a0days from transplant", f"guides: time to harvest carries its unit ({data['days']!r})")
+    s.check(data["geranium"] == "Pot up stored plants" and data["begonia"] == "Start tubers indoors" and data["marigold"] == "itsh",
+            f"calendar: an indoor start that isn't seed says what it is, and marigold seedlings get a plant-out window ({data['geranium']}, {data['begonia']}, {data['marigold']})")
+    s.check("seeds" in data["mayapple"] and data["bloodroot"] == "Can be fatal" and "NC State warns that large amounts can be fatal" in data["bugbane"],
+            f"safety: the Poisonous boxes say what their sources say ({data['mayapple']}; {data['bloodroot']})")
+    s.check("6–8 weeks before the ground freezes" in data["garlic"] and "eppers wait for early April" in data["march"] and "Plant garlic" in data["october"],
+            "text: garlic timing and the checklist agree with the calendar")
+    meta = q("[document.querySelector('meta[name=description]').content, document.querySelector('script[type=\"application/ld+json\"]').textContent].join(' ')")
+    s.check("showcase" not in meta, "meta: the description promises only what launch mode shows")
+    ctx.close()
+
+    # the phone List view: a plant's name is a full-height target
+    coarse = browser.browser_type.launch(args=["--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1"])
+    try:
+        ctx, page, errors, _ = open_page(coarse, base, path="/index.html?calendar=all&view=list", viewport={"width": 390, "height": 844}, mobile=True)
+        t = page.evaluate("""() => { const a = document.querySelector('.cal-trow .nm'); a.scrollIntoView({ block: 'center' });
+          const r = a.getBoundingClientRect(), x = r.left + 40, hit = y => { const e = document.elementFromPoint(x, y); return !!e && (e === a || a.contains(e)); };
+          return [hit(r.top - 10), hit(r.top + r.height / 2), hit(r.bottom + 10)]; }""")
+        s.check(t == [True, True, True], f"touch: a plant's name in the List view is a 44px target ({t})")
+        ctx.close()
+    finally:
+        coarse.close()
+
+
 TESTS = [test_boot, test_polish_v17, test_contrast, test_tabs_history_modal, test_calendar, test_guides_favorites_notes,
          test_weather, test_seasons, test_tasks, test_reminders, test_community, test_ask, test_launch_mode,
-         test_storage_tamper, test_embedded, test_mobile, test_print, test_sources_page, test_safety, test_small_fixes, test_newspaper, test_desktop_type, test_frost_alert, test_pressed_states, test_new_plants, test_planting_verbs, test_guide_ending, test_readability, test_harvest_labels_and_bulbs, test_open_now_group, test_keyboard_path, test_round6_fixes, test_phone_first_screen, test_round7_fixes, test_now_next_status, test_round8_fixes, test_returning_reader, test_newsletter_link, test_steady_load, test_keyboard_sr, test_touch, test_links_and_address, test_forms, test_locale, test_typography, test_phone_chart_and_status, test_wording_table, test_ask_send, test_guide_picture_and_timeline, test_motion, test_frost_rime, test_link_previews, test_short_list_count, test_guide_dialog_fixes, test_spring_frost_clarity, test_phone_chip_and_picture, test_smaller_items_v163, test_rail_tip, test_embed_guide_in_view, test_one_status_language, test_small_misfires_v167, test_frost_cover_help, test_hard_freeze_and_cards, test_keyboard_paths_v170, test_freeze_later_and_marks_v171, test_text_and_links_v172, test_later_freeze_alert_v173, test_warnings_v176, test_warnings_v178, test_quick_wins_v179]
+         test_storage_tamper, test_embedded, test_mobile, test_print, test_sources_page, test_safety, test_small_fixes, test_newspaper, test_desktop_type, test_frost_alert, test_pressed_states, test_new_plants, test_planting_verbs, test_guide_ending, test_readability, test_harvest_labels_and_bulbs, test_open_now_group, test_keyboard_path, test_round6_fixes, test_phone_first_screen, test_round7_fixes, test_now_next_status, test_round8_fixes, test_returning_reader, test_newsletter_link, test_steady_load, test_keyboard_sr, test_touch, test_links_and_address, test_forms, test_locale, test_typography, test_phone_chart_and_status, test_wording_table, test_ask_send, test_guide_picture_and_timeline, test_motion, test_frost_rime, test_link_previews, test_short_list_count, test_guide_dialog_fixes, test_spring_frost_clarity, test_phone_chip_and_picture, test_smaller_items_v163, test_rail_tip, test_embed_guide_in_view, test_one_status_language, test_small_misfires_v167, test_frost_cover_help, test_hard_freeze_and_cards, test_keyboard_paths_v170, test_freeze_later_and_marks_v171, test_text_and_links_v172, test_later_freeze_alert_v173, test_warnings_v176, test_warnings_v178, test_quick_wins_v179, test_launch_state_v180]
 
 
 def main():
