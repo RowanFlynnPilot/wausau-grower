@@ -3754,9 +3754,37 @@ def test_planning_season_v181(s, browser, base):
             ctx.close()
 
 
+
+def test_wordpress_block(s, browser, base):
+    # docs/wordpress-embed.md is what the newsroom pastes into WordPress: its block, run as written (the tool's address
+    # swapped for this test server), sizes the frame to the tool and passes the page's own view (#weather, ?calendar=)
+    doc = (ROOT / "docs" / "wordpress-embed.md").read_text(encoding="utf-8")
+    block = re.search(r"```html\n(.*?)```", doc, re.S).group(1)
+    live = "https://rowanflynnpilot.github.io/wausau-grower/"
+    s.check(block.count(live) == 1 and 'allow="clipboard-write; web-share"' in block, "wordpress block: one frame at the tool's address, allowed to copy and share")
+    ctx = browser.new_context(timezone_id=TZ, viewport={"width": 1100, "height": 900})
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
+    page.clock.set_fixed_time(FIXED)
+    stub_network(page, FIXED)
+    host = f"""<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+      <body style="margin:0"><h1>Garden</h1>{block.replace(live, base + "/index.html")}<p>After the tool.</p></body></html>"""
+    page.route("**/garden-page/**", lambda r: r.fulfill(status=200, content_type="text/html", body=host))
+    page.goto(base + "/garden-page/?calendar=herbs#weather")
+    frame = next(f for f in page.frames if f is not page.main_frame)
+    frame.wait_for_function("() => typeof PLANTS !== 'undefined' && document.querySelectorAll('.pcard').length === PLANTS.length")
+    page.wait_for_timeout(1500)
+    got = {"src": page.evaluate("document.getElementById('wausau-grower').getAttribute('src')"), "tab": frame.evaluate("currentPanel"), "cat": frame.evaluate("calCat"),
+           "gap": round(page.evaluate("document.getElementById('wausau-grower').getBoundingClientRect().height") - frame.evaluate("document.body.getBoundingClientRect().height"), 1)}
+    s.check(got["src"] == base + "/index.html?calendar=herbs#weather" and got["tab"] == "weather" and got["cat"] == "herb" and 0 <= got["gap"] <= 1 and not errors,
+            f"wordpress block: the frame is as tall as the tool and opens on the view the page's address names ({got}, {errors[:2]})")
+    ctx.close()
+
+
 TESTS = [test_boot, test_polish_v17, test_contrast, test_tabs_history_modal, test_calendar, test_guides_favorites_notes,
          test_weather, test_seasons, test_tasks, test_reminders, test_community, test_ask, test_launch_mode,
-         test_storage_tamper, test_embedded, test_mobile, test_print, test_sources_page, test_safety, test_small_fixes, test_newspaper, test_desktop_type, test_frost_alert, test_pressed_states, test_new_plants, test_planting_verbs, test_guide_ending, test_readability, test_harvest_labels_and_bulbs, test_open_now_group, test_keyboard_path, test_round6_fixes, test_phone_first_screen, test_round7_fixes, test_now_next_status, test_round8_fixes, test_returning_reader, test_newsletter_link, test_steady_load, test_keyboard_sr, test_touch, test_links_and_address, test_forms, test_locale, test_typography, test_phone_chart_and_status, test_wording_table, test_ask_send, test_guide_picture_and_timeline, test_motion, test_frost_rime, test_link_previews, test_short_list_count, test_guide_dialog_fixes, test_spring_frost_clarity, test_phone_chip_and_picture, test_smaller_items_v163, test_rail_tip, test_embed_guide_in_view, test_one_status_language, test_small_misfires_v167, test_frost_cover_help, test_hard_freeze_and_cards, test_keyboard_paths_v170, test_freeze_later_and_marks_v171, test_text_and_links_v172, test_later_freeze_alert_v173, test_warnings_v176, test_warnings_v178, test_quick_wins_v179, test_launch_state_v180, test_planning_season_v181]
+         test_storage_tamper, test_embedded, test_mobile, test_print, test_sources_page, test_safety, test_small_fixes, test_newspaper, test_desktop_type, test_frost_alert, test_pressed_states, test_new_plants, test_planting_verbs, test_guide_ending, test_readability, test_harvest_labels_and_bulbs, test_open_now_group, test_keyboard_path, test_round6_fixes, test_phone_first_screen, test_round7_fixes, test_now_next_status, test_round8_fixes, test_returning_reader, test_newsletter_link, test_steady_load, test_keyboard_sr, test_touch, test_links_and_address, test_forms, test_locale, test_typography, test_phone_chart_and_status, test_wording_table, test_ask_send, test_guide_picture_and_timeline, test_motion, test_frost_rime, test_link_previews, test_short_list_count, test_guide_dialog_fixes, test_spring_frost_clarity, test_phone_chip_and_picture, test_smaller_items_v163, test_rail_tip, test_embed_guide_in_view, test_one_status_language, test_small_misfires_v167, test_frost_cover_help, test_hard_freeze_and_cards, test_keyboard_paths_v170, test_freeze_later_and_marks_v171, test_text_and_links_v172, test_later_freeze_alert_v173, test_warnings_v176, test_warnings_v178, test_quick_wins_v179, test_launch_state_v180, test_planning_season_v181, test_wordpress_block]
 
 
 def main():
