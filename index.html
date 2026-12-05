@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- The Wausau Grower v1.81 — a reader tool for Wausau Pilot & Review -->
+<!-- The Wausau Grower v1.82 — a reader tool for Wausau Pilot & Review -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1449,7 +1449,7 @@
      year's plants: each pick is a star, so the list is the reader's own calendar, reminders, print and share link. */
   .plan { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px 28px; align-items: start;
     background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--ink-1); border-radius: 0 0 12px 12px;
-    padding: 18px 20px; margin: 4px 0 22px; }
+    padding: 18px 20px; margin: 10px 0 20px; }
   .plan[hidden] { display: none; }
   .plan-head { grid-column: 1 / -1; }
   .plan h3 { font-family: var(--font-head); font-weight: 700; font-size: 22px; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.15; text-wrap: balance; }
@@ -1502,7 +1502,7 @@
     .plan-tile .pt-name { padding: 5px 6px 6px; }
     .plan-tile .pt-mark { width: 22px; height: 22px; top: 4px; right: 4px; }
   }
-  @media screen and (max-width: 340px) { .plan-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media screen and (max-width: 430px) { .plan-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media screen and (pointer: coarse) {
     .pm-acts .mbtn, .pm-row .mbtn { min-height: 44px; }
     .plan-more .linkish { display: inline-flex; align-items: center; min-height: 44px; }
@@ -1653,14 +1653,14 @@
     <h2>Wausau Planting Calendar</h2>
     <div class="print-title" id="print-title"></div>
     <div class="print-note" id="print-note"></div>
-    <p class="sub"><span class="t-long">Timing tuned to our ~May 15 last frost and ~Oct 1 first frost. Tap or click a plant’s name or bar for its full guide — the List view spells out every date.</span><span class="t-short">Choose any plant for its full guide.</span></p>
     <section class="plan" id="plan" aria-labelledby="plan-h" hidden>
       <div class="plan-head"><h3 id="plan-h"></h3>
         <p class="plan-sub">Pick what you’ll grow. Your picks become your own calendar, with a reminder when each window opens.</p></div>
       <div class="plan-pick"><div class="plan-tiles" id="plan-tiles" role="group" aria-labelledby="plan-h"></div>
-        <p class="plan-more"><a class="linkish" href="#guides" tabindex="0" data-plan-act="browse">Browse all <span id="plan-n">84</span> plants&nbsp;<span aria-hidden="true">→</span></a></p></div>
+        <p class="plan-more"><a class="linkish" href="#guides" tabindex="0" data-plan-act="browse"><span>Browse all <span id="plan-n">84</span> plants&nbsp;<span aria-hidden="true">→</span></span></a></p></div>
       <div class="plan-mine" id="plan-mine"></div>
     </section>
+    <p class="sub"><span class="t-long">Timing tuned to our ~May 15 last frost and ~Oct 1 first frost. Tap or click a plant’s name or bar for its full guide — the List view spells out every date.</span><span class="t-short">Choose any plant for its full guide.</span></p>
     <div class="filter-row" id="cal-filters">
       <div class="chips" role="group" aria-label="Plants to show">
         <button class="fbtn" data-cat="short" hidden>Now &amp; next</button>
@@ -1784,7 +1784,7 @@
       <div class="fb-tag">Where Locals Look First For News · <a href="https://wausaupilotandreview.com" target="_blank" rel="noopener">wausaupilotandreview.com</a></div>
     </div>
   </div>
-  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.81</span>
+  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.82</span>
 </footer>
 
 <div id="tip"></div>
@@ -4529,7 +4529,9 @@ function shrinkToCard(id) {
   Object.assign(ghost.style, { left: D.left + scrollX + 'px', top: D.top + scrollY + 'px', width: D.width + 'px', marginTop: '0px' });
   back.className = 'modal-ghost-back';
   document.body.append(back, ghost);
-  const done = () => { ghost.remove(); back.remove(); };
+  // In an article the frame was measured while this copy was still on the page; taking it away doesn't resize the
+  // body, so nothing asked for a new height and the frame stayed as tall as the guide had made it (v1.82).
+  const done = () => { ghost.remove(); back.remove(); if (EMBEDDED) postEmbedHeight(); };
   setTimeout(done, 1000);
   requestAnimationFrame(() => {
     const to = cardFor(id);

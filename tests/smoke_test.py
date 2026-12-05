@@ -3742,7 +3742,7 @@ def test_planning_season_v181(s, browser, base):
         ctx, page, errors, _ = open_page(browser, base, when=winter, low=14, viewport={"width": w, "height": 760}, mobile=True, storage={"wg:favs": json.dumps(["tomato", "pepper", "beans", "garlic", "zinnia", "basil", "lettuce"])})
         m = page.evaluate("""() => { const d = document.documentElement, t = [...document.querySelectorAll('.plan-tile')].map(x => x.getBoundingClientRect());
           return { over: d.scrollWidth - d.clientWidth, small: t.filter(r => r.width < 44 || r.height < 44).length, cols: new Set(t.map(r => Math.round(r.left))).size }; }""")
-        s.check(m["over"] <= 0 and m["small"] == 0 and m["cols"] == (4 if w == 390 else 3), f"planning season ({w}px): the board fits, every tile a full touch target ({m})")
+        s.check(m["over"] <= 0 and m["small"] == 0 and m["cols"] == 3, f"planning season ({w}px): the board fits, every tile a full touch target ({m})")
         ctx.close()
     for name, kw in (("light", {}), ("dark", {"scheme": "dark"})):
         for path in ("/index.html", "/index.html#weather"):
@@ -3761,7 +3761,8 @@ def test_wordpress_block(s, browser, base):
     doc = (ROOT / "docs" / "wordpress-embed.md").read_text(encoding="utf-8")
     block = re.search(r"```html\n(.*?)```", doc, re.S).group(1)
     live = "https://rowanflynnpilot.github.io/wausau-grower/"
-    s.check(block.count(live) == 1 and 'allow="clipboard-write; web-share"' in block, "wordpress block: one frame at the tool's address, allowed to copy and share")
+    s.check(block.count(live) == 2 and block.count("<iframe") == 1 and 'allow="clipboard-write; web-share"' in block,
+            "wordpress block: one frame at the tool's address, allowed to copy and share, with a plain link to the tool under it")
     ctx = browser.new_context(timezone_id=TZ, viewport={"width": 1100, "height": 900})
     page = ctx.new_page()
     errors = []
@@ -3779,12 +3780,70 @@ def test_wordpress_block(s, browser, base):
            "gap": round(page.evaluate("document.getElementById('wausau-grower').getBoundingClientRect().height") - frame.evaluate("document.body.getBoundingClientRect().height"), 1)}
     s.check(got["src"] == base + "/index.html?calendar=herbs#weather" and got["tab"] == "weather" and got["cat"] == "herb" and 0 <= got["gap"] <= 1 and not errors,
             f"wordpress block: the frame is as tall as the tool and opens on the view the page's address names ({got}, {errors[:2]})")
+    s.check(page.evaluate("getComputedStyle(document.getElementById('wausau-grower-link')).display") == "none", "wordpress block: the plain link under the frame goes away once the tool is up")
     ctx.close()
+    # WPR's caching plugin (LiteSpeed) parks the address in data-src and loads it when the reader scrolls there: the
+    # block still opens the view the page names, and the plugin's late swap carries the same address (v1.82)
+    ctx = browser.new_context(timezone_id=TZ, viewport={"width": 1100, "height": 900})
+    page = ctx.new_page()
+    page.clock.set_fixed_time(FIXED)
+    stub_network(page, FIXED)
+    parked = block.replace(live, base + "/index.html").replace(f'src="{base}/index.html"', f'src="about:blank" data-lazyloaded="1" data-src="{base}/index.html"', 1)
+    s.check('data-no-lazy="1"' in block and "about:blank" in parked, "wordpress block: the frame asks the caching plugin to leave it alone")
+    page.route("**/garden-page/**", lambda r: r.fulfill(status=200, content_type="text/html", body=f"""<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+      <body style="margin:0"><h1>Garden</h1>{parked}</body></html>"""))
+    page.goto(base + "/garden-page/#plant/tomato")
+    frame = next(f for f in page.frames if f is not page.main_frame)
+    frame.wait_for_function("() => typeof isModalOpen === 'function' && isModalOpen()")
+    lazy = page.evaluate("[document.getElementById('wausau-grower').getAttribute('src'), document.getElementById('wausau-grower').getAttribute('data-src')]")
+    s.check(lazy == [base + "/index.html#plant/tomato"] * 2 and frame.evaluate("document.getElementById('modal-title').textContent") == "Tomato",
+            f"wordpress block: behind a lazy-loader, a link to a guide still opens that guide ({lazy})")
+    ctx.close()
+
+
+
+def test_embed_after_guide_v182(s, browser, base):
+    # v1.82: in an article, leaving a guide by its "Ask a gardener" link left the frame as tall as the guide had made
+    # it (the closing animation's copy was still on the page when the height was measured): thousands of blank pixels
+    # on the live Garden page. Also: the board's Browse link keeps its spaces on touch screens, and tile names fit.
+    ctx, page, errors, _ = open_page(browser, base, when=central(2026, 12, 5), low=20)
+    page.set_content(f"""<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+      <body style="margin:0"><div style="max-width:1152px;margin:0 auto"><p style="height:300px">Article.</p>
+      <iframe id="wausau-grower" src="{base}/index.html" style="width:100%;min-height:900px;border:0"></iframe><p>After.</p></div>
+      <script>window.__heights = []; addEventListener('message', e => {{ if (!e.data || e.data.id !== 'wausau-grower') return;
+        if (e.data.type === 'wpr-embed-height') {{ __heights.push(e.data.height); document.getElementById('wausau-grower').style.height = e.data.height + 'px'; }} }});</script></body></html>""")
+    page.wait_for_function("() => __heights.length > 0")
+    frame = next(f for f in page.frames if f is not page.main_frame)
+    frame.wait_for_function("() => document.querySelectorAll('.pcard').length === PLANTS.length")
+    gap = lambda: round(page.evaluate("document.getElementById('wausau-grower').getBoundingClientRect().height") - frame.evaluate("document.body.getBoundingClientRect().height"), 1)
+    frame.click("#tab-guides")
+    page.wait_for_timeout(1000)
+    gaps = {}
+    for pid in ("parsley", "garlic"):
+        frame.evaluate(f"""() => {{ const c = document.querySelector('.pcard[data-open="{pid}"] .cardbtn'); c.scrollIntoView({{ block: 'center' }}); c.click(); }}""")
+        page.wait_for_timeout(1000)
+        frame.evaluate("document.querySelector('#modal .ask-link').click()")
+        page.wait_for_timeout(1500)
+        gaps[pid] = (frame.evaluate("currentPanel"), gap())
+        frame.click("#tab-guides")
+        page.wait_for_timeout(800)
+    s.check(all(v[0] == "ask" and 0 <= v[1] <= 2 for v in gaps.values()), f"embed: after a guide's Ask link the frame is only as tall as the Ask tab ({gaps})")
+    ctx.close()
+    coarse = browser.browser_type.launch(args=["--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1"])
+    try:
+        for w in (390, 351, 344):
+            ctx, page, errors, _ = open_page(coarse, base, when=central(2026, 12, 5), low=20, viewport={"width": w, "height": 800}, mobile=True)
+            m = page.evaluate("""() => ({ link: document.querySelector('.plan-more a').innerText.replace(/\\u00a0/g, ' ').trim(),
+              cut: [...document.querySelectorAll('.plan-tile .pt-name')].filter(n => n.scrollWidth > n.clientWidth + 1).map(n => n.textContent) })""")
+            s.check(m["link"] == "Browse all 84 plants →" and not m["cut"], f"board ({w}px, touch): the Browse link keeps its spaces and no tile name is cut off ({m})")
+            ctx.close()
+    finally:
+        coarse.close()
 
 
 TESTS = [test_boot, test_polish_v17, test_contrast, test_tabs_history_modal, test_calendar, test_guides_favorites_notes,
          test_weather, test_seasons, test_tasks, test_reminders, test_community, test_ask, test_launch_mode,
-         test_storage_tamper, test_embedded, test_mobile, test_print, test_sources_page, test_safety, test_small_fixes, test_newspaper, test_desktop_type, test_frost_alert, test_pressed_states, test_new_plants, test_planting_verbs, test_guide_ending, test_readability, test_harvest_labels_and_bulbs, test_open_now_group, test_keyboard_path, test_round6_fixes, test_phone_first_screen, test_round7_fixes, test_now_next_status, test_round8_fixes, test_returning_reader, test_newsletter_link, test_steady_load, test_keyboard_sr, test_touch, test_links_and_address, test_forms, test_locale, test_typography, test_phone_chart_and_status, test_wording_table, test_ask_send, test_guide_picture_and_timeline, test_motion, test_frost_rime, test_link_previews, test_short_list_count, test_guide_dialog_fixes, test_spring_frost_clarity, test_phone_chip_and_picture, test_smaller_items_v163, test_rail_tip, test_embed_guide_in_view, test_one_status_language, test_small_misfires_v167, test_frost_cover_help, test_hard_freeze_and_cards, test_keyboard_paths_v170, test_freeze_later_and_marks_v171, test_text_and_links_v172, test_later_freeze_alert_v173, test_warnings_v176, test_warnings_v178, test_quick_wins_v179, test_launch_state_v180, test_planning_season_v181, test_wordpress_block]
+         test_storage_tamper, test_embedded, test_mobile, test_print, test_sources_page, test_safety, test_small_fixes, test_newspaper, test_desktop_type, test_frost_alert, test_pressed_states, test_new_plants, test_planting_verbs, test_guide_ending, test_readability, test_harvest_labels_and_bulbs, test_open_now_group, test_keyboard_path, test_round6_fixes, test_phone_first_screen, test_round7_fixes, test_now_next_status, test_round8_fixes, test_returning_reader, test_newsletter_link, test_steady_load, test_keyboard_sr, test_touch, test_links_and_address, test_forms, test_locale, test_typography, test_phone_chart_and_status, test_wording_table, test_ask_send, test_guide_picture_and_timeline, test_motion, test_frost_rime, test_link_previews, test_short_list_count, test_guide_dialog_fixes, test_spring_frost_clarity, test_phone_chip_and_picture, test_smaller_items_v163, test_rail_tip, test_embed_guide_in_view, test_one_status_language, test_small_misfires_v167, test_frost_cover_help, test_hard_freeze_and_cards, test_keyboard_paths_v170, test_freeze_later_and_marks_v171, test_text_and_links_v172, test_later_freeze_alert_v173, test_warnings_v176, test_warnings_v178, test_quick_wins_v179, test_launch_state_v180, test_planning_season_v181, test_wordpress_block, test_embed_after_guide_v182]
 
 
 def main():

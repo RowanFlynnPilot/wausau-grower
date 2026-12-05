@@ -8,17 +8,29 @@ Paste this into a **Custom HTML** block, exactly as it is:
 
 ```html
 <iframe id="wausau-grower" src="https://rowanflynnpilot.github.io/wausau-grower/" title="The Wausau Grower"
-        style="width:100%;min-height:900px;border:0" loading="lazy"
+        style="width:100%;min-height:900px;border:0" data-no-lazy="1"
         allow="clipboard-write; web-share"></iframe>
+<p id="wausau-grower-link"><a href="https://rowanflynnpilot.github.io/wausau-grower/">Open The Wausau Grower on its own page</a></p>
 <script>
 (function () {
   var f = document.getElementById('wausau-grower');
+  // a caching plugin may park the frame's address in data-src until the reader scrolls to it
+  var at = f.getAttribute('data-src') || f.getAttribute('src'), origin = new URL(at, location.href).origin;
   // a link to this page that names a view (#weather, ?calendar=herbs) opens the tool on that view
-  if (location.search || location.hash) f.src = f.src.split(/[?#]/)[0] + location.search + location.hash;
+  if (location.search || location.hash) {
+    var to = at.split(/[?#]/)[0] + location.search + location.hash;
+    if (f.hasAttribute('data-src')) f.setAttribute('data-src', to);
+    f.src = to;
+  }
   window.addEventListener('message', function (e) {
-    if (!e.data || e.data.id !== 'wausau-grower') return;
+    if (e.origin !== origin || !e.data || e.data.id !== 'wausau-grower') return;
     // the tool reports its height, so the frame is always as tall as its content
-    if (e.data.type === 'wpr-embed-height') f.style.height = e.data.height + 'px';
+    if (e.data.type === 'wpr-embed-height') {
+      f.style.height = e.data.height + 'px';
+      // the tool is up: the plain link under it is only for when it isn't
+      var link = document.getElementById('wausau-grower-link');
+      if (link) link.style.display = 'none';
+    }
     // a link inside the tool switched tabs: bring the tool's tab bar into view
     if (e.data.type === 'wpr-embed-scroll')
       window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY + e.data.top - 12, behavior: 'smooth' });
@@ -59,6 +71,8 @@ Use the block once per page.
 5. Share (at the bottom of the tool) offers a link.
 
 If the tool shows at a fixed height with its own scrollbar, the `<script>` part of the block was removed when the page was saved. WordPress only keeps scripts for users allowed to post unfiltered HTML (editors and administrators on most sites).
+
+**About this version of the block (December 5, 2026).** WPR's site uses a caching plugin (LiteSpeed) that holds a frame back until the reader scrolls to it. The first block worked for plain visits, but a link that named a view (`/garden/#weather`) opened on the Planting Calendar, because the plugin put the plain address back. This block asks the plugin to leave the frame alone (`data-no-lazy="1"`), copes if it doesn't, only listens to messages from the tool's own address, and shows a plain link under the frame until the tool has loaded. Replacing the old block with this one is a paste-over; nothing else on the page changes.
 
 ## What readers get from an embed
 
