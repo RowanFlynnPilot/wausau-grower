@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- The Wausau Grower v1.83 — a reader tool for Wausau Pilot & Review -->
+<!-- The Wausau Grower v1.84 — a reader tool for Wausau Pilot & Review -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1464,6 +1464,23 @@
   .plan.strip .plan-mine h4 { display: none; }
   .plan.strip .pm-lead { margin-top: 2px; }
   .pm-alt { color: var(--ink-muted); white-space: nowrap; }
+  /* v1.84: measured near Wausau (soil temperature, this year's frosts, the week's rain) and the NWS's own frost products */
+  .task-list.local { margin-bottom: 20px; }
+  .task-list.local[hidden] { display: none; }
+  .local-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 28px; margin: 0; }
+  .local-rows .lr { padding: 10px 0; border-top: 1px solid var(--grid); min-width: 0; }
+  .local-rows dt { font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .local-rows .v { margin: 1px 0 3px; font-family: var(--font-head); font-weight: 700; font-size: 24px; line-height: 1.15; color: var(--ink-1); font-variant-numeric: tabular-nums; }
+  .local-rows .v small { font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .local-rows .n { margin: 0; font-family: var(--font-serif); font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+  .local-src { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+  .wx-status .nws-official { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--status-warn); border-radius: 10px; font-family: var(--font-ui); font-size: 14.5px; line-height: 1.5; color: var(--ink-1); max-width: 62ch; }
+  .wx-status .nws-official b { color: var(--status-warn); }
+  .wx-status .nws-official .flake { width: 0.95em; height: 0.95em; vertical-align: -0.1em; margin-right: 6px; color: var(--status-warn); }
+  .local-how { margin-top: 2px; font-size: 13.5px; }
+  .local-how a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .local-how a:hover { text-decoration: underline; } }
+  @media screen and (pointer: coarse) { .local-how a { display: inline-flex; align-items: center; min-height: 44px; } }
   .legend:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .task-list.harvest + .task-list.windows, .task-list.windows + .task-list.harvest { margin-top: 20px; }
   .pm-keep { margin-top: 14px; border-top: 1px solid var(--grid); padding-top: 10px; }
@@ -1748,6 +1765,7 @@
     </div>
     <h3 class="wx-h">Seven-day forecast</h3>
     <div id="wx-forecast"></div>
+    <div class="task-list local" id="wx-local" hidden></div>
     <div id="wx-windows"></div>
     <div class="task-list" id="wx-tasks"></div>
     <div class="cta-news" id="cta-news">
@@ -1807,7 +1825,7 @@
       <div class="fb-tag">Where Locals Look First For News · <a href="https://wausaupilotandreview.com" target="_blank" rel="noopener">wausaupilotandreview.com</a></div>
     </div>
   </div>
-  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.83</span>
+  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.84</span>
 </footer>
 
 <div id="tip"></div>
@@ -5632,6 +5650,7 @@ function renderWxStatics(minLow) {
   announcedAlert = alertMsg;
   renderPulse(); markWeatherTab(); refreshNowChips(); refreshStatus(); renderWindows(); safe('welcome', renderWelcome); safe('tasks', () => renderTasks(now));
   renderFrontPlan();
+  renderOfficial();
   if (!renderRoad()) {
     document.getElementById('wx-tiles').setAttribute('aria-label', 'Frost outlook');
     document.getElementById('wx-tiles').innerHTML = `<h4>Frost outlook</h4><dl>${statTiles(now, minLow, currentColdName, minLow === null ? null : currentFrost)}</dl>`;
@@ -5793,6 +5812,137 @@ let retryPending = false;
 function bindRetry() {
   const b = document.getElementById('wx-retry');
   if (b) b.addEventListener('click', () => { b.disabled = true; b.textContent = 'Loading…'; retryPending = true; loadWeather(); });
+}
+// ---------- measured near Wausau (v1.84) ----------
+// Three free public feeds, each read in the reader's browser and each allowed to fail without a word: the National
+// Weather Service's own frost and freeze products for this point; the 4-inch soil temperature at the nearest Wisconet
+// station (UW–Madison's Marshfield research station in Marathon County, about 27 miles southwest of Wausau); and the
+// Wausau airport's daily record from NOAA's Regional Climate Centers, for this year's real frost dates and the week's
+// rain. They add to the forecast logic above; none of them replaces it.
+const LOCAL = { alerts: [], soil: null, season: null };
+const FROST_PRODUCTS = /^(Frost Advisory|Freeze Warning|Freeze Watch|Hard Freeze Warning|Hard Freeze Watch)$/;
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fromYmd = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d); };
+async function quietJSON(url, opts = {}) {
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 12000);
+  try { const res = await fetch(url, { ...opts, signal: ctrl.signal }); return res.ok ? await res.json() : null; }
+  catch (e) { return null; }
+  finally { clearTimeout(timer); }
+}
+// Soil temperature while seeds go in (mid-March through June): the past three days' average at 4 inches, kept three hours.
+async function loadSoil(now) {
+  const kept = store.get('soil', null);
+  if (kept && typeof kept === 'object' && Number.isFinite(kept.f) && Number.isFinite(kept.at) && Date.now() - kept.at < 3 * 3600000 && Date.now() >= kept.at) { LOCAL.soil = kept; return; }
+  LOCAL.soil = null;
+  const end = Math.floor(now.getTime() / 1000);
+  const j = await quietJSON(`https://wisconet.wisc.edu/api/v1/stations/MRFD/measures?start_time=${end - 5 * 86400}&end_time=${end}&fields=daily_soil_temp_f_min@4in,daily_soil_temp_f_max@4in`);
+  if (!j || !Array.isArray(j.data) || !Array.isArray(j.fieldlist)) return;
+  const idOf = name => (j.fieldlist.find(f => f && f.standard_name === name) || {}).id;
+  const lo = idOf('daily_soil_temp_f_min@4in'), hi = idOf('daily_soil_temp_f_max@4in');
+  const days = j.data.map(r => { const v = new Map(Array.isArray(r.measures) ? r.measures : []); return { t: r.collection_time, lo: v.get(lo), hi: v.get(hi) }; })
+    // a real reading, from a station that reported in the last three days
+    .filter(r => Number.isFinite(r.lo) && Number.isFinite(r.hi) && r.lo > -40 && r.hi < 130 && end - r.t < 4 * 86400).sort((a, b) => a.t - b.t).slice(-3);
+  if (!days.length) return;
+  LOCAL.soil = { at: Date.now(), f: Math.round(days.reduce((sum, r) => sum + (r.lo + r.hi) / 2, 0) / days.length), n: days.length };
+  store.set('soil', LOCAL.soil);
+}
+// What that temperature means for sowing. Each band is where UW–Madison Extension's minimums and the University of
+// Minnesota Extension's ranges agree (sources.html, "Measured near Wausau").
+function soilLine(f) {
+  return f < 45 ? 'Too cold for seeds yet: the hardiest ones (spinach, lettuce, radishes) wait for about 45°F.'
+    : f < 50 ? 'Warm enough for the hardiest seeds: spinach, lettuce, radishes, carrots, and beets. Peas like 50°F.'
+    : f < 55 ? 'Warm enough for cool-season seeds: peas, spinach, lettuce, radishes, carrots, and beets. Heat-lovers wait for 65°F or warmer.'
+    : f < 65 ? 'Warm enough for cool-season crops and the cabbage family. Beans, cucumbers, squash, peppers, and tomatoes wait for 65°F or warmer.'
+    : f < 70 ? 'Warm enough for cucumbers and peppers. Tomatoes and squash do best at 70°F, beans a little more.'
+    : f < 72 ? 'Warm enough for tomatoes and squash too. Beans like another degree or two.'
+    : 'Warm enough for everything, beans and squash included.';
+}
+// The airport's daily lows and rain for this growing year (March through November), kept six hours. From them: the last
+// 32°F night of spring, the first of fall, and the past week's rain.
+async function loadSeason(now) {
+  const m = now.getMonth() + 1, year = now.getFullYear() - (m <= 2 ? 1 : 0);
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1), close = new Date(year, 10, 30);
+  const edate = ymd(yesterday < close ? yesterday : close), sdate = `${year}-03-01`;
+  if (edate < sdate) { LOCAL.season = null; return; }
+  const kept = store.get('season', null);
+  let rows = kept && typeof kept === 'object' && kept.edate === edate && Array.isArray(kept.rows) && Date.now() - kept.at < 6 * 3600000 && Date.now() >= kept.at ? kept.rows : null;
+  if (!rows) {
+    const j = await quietJSON(`https://data.rcc-acis.org/StnData?sid=KAUW&sdate=${sdate}&edate=${edate}&elems=mint,pcpn&output=json`);
+    rows = j && Array.isArray(j.data) ? j.data.filter(r => Array.isArray(r) && /^\d{4}-\d\d-\d\d$/.test(r[0])).map(r => [r[0], String(r[1]), String(r[2])]) : null;
+    if (rows && rows.length) store.set('season', { at: Date.now(), edate, rows });
+  }
+  LOCAL.season = null;
+  if (!rows || !rows.length) return;
+  const mid = `${year}-07-15`, lows = rows.filter(r => /^-?\d+$/.test(r[1])).map(r => ({ d: r[0], f: Number(r[1]) }));
+  const spring = lows.filter(r => r.d < mid && r.f <= 32).pop() || null, fall = lows.find(r => r.d >= mid && r.f <= 32) || null;
+  // the week's rain needs the week: a record that stops short of yesterday, or misses more than two days, gives none
+  const week = rows.slice(-7), wet = week.filter(r => /^(T|\d*\.?\d+)$/.test(r[2]));
+  const rain = rows[rows.length - 1][0] === ymd(yesterday) && week.length === 7 && wet.length >= 5 ? wet.reduce((sum, r) => sum + (r[2] === 'T' ? 0 : Number(r[2])), 0) : null;
+  LOCAL.season = { year, through: rows[rows.length - 1][0], spring, fall, rain };
+}
+let localAt = 0;
+async function loadLocal() {
+  const now = new Date(), m = now.getMonth() + 1, d = now.getDate();
+  localAt = Date.now();
+  const jobs = [loadSeason(now)];
+  // the Weather Service issues frost and freeze products in the growing season
+  if (m >= 4 && m <= 10) jobs.push(quietJSON(`https://api.weather.gov/alerts/active?point=${WAUSAU.lat},${WAUSAU.lon}`, { headers: { Accept: 'application/geo+json' } }).then(j => {
+    LOCAL.alerts = j && Array.isArray(j.features) ? j.features.map(f => (f && f.properties) || {}).filter(a => FROST_PRODUCTS.test(a.event || '')) : [];
+  }));
+  else LOCAL.alerts = [];
+  if ((m === 3 && d >= 15) || (m >= 4 && m <= 6)) jobs.push(loadSoil(now)); else LOCAL.soil = null;
+  await Promise.all(jobs);
+  renderLocal();
+}
+// how far a date fell from NOAA's median for it: "5 days after the median (May 6)"
+function fromMedian(dateStr, md) {
+  const d = fromYmd(dateStr), n = Math.round((d - new Date(d.getFullYear(), md[0] - 1, md[1])) / DAY_MS);
+  return n === 0 ? `on the median date (${fmt(md)})` : `${plural(Math.abs(n), 'day')} ${n > 0 ? 'after' : 'before'} the median (${fmt(md)})`;
+}
+const mdOf = t => { const d = fromYmd(t); return [d.getMonth() + 1, d.getDate()]; };
+function renderLocal() {
+  renderOfficial();
+  const el = document.getElementById('wx-local'), now = new Date(), m = now.getMonth() + 1, d = now.getDate();
+  const rows = [], src = [];
+  const row = (k, v, n) => rows.push(`<div class="lr"><dt>${k}</dt><dd class="v">${v}</dd><dd class="n">${n}</dd></div>`);
+  if (LOCAL.soil) {
+    row('Soil at 4 inches', `${LOCAL.soil.f}°F <small>${LOCAL.soil.n > 1 ? `${LOCAL.soil.n}-day average` : 'yesterday'}</small>`, soilLine(LOCAL.soil.f));
+    src.push('Soil: Wisconet (UW–Madison) station at Marshfield, about 27 miles southwest of Wausau; your beds can differ by several degrees.');
+  }
+  const sn = LOCAL.season;
+  if (sn) {
+    // May through September, the week's rain against the inch a garden wants
+    if (sn.rain !== null && m >= 5 && m <= 9) row('Rain, past 7 days', `${sn.rain.toFixed(2)} in.`,
+      sn.rain >= 1 ? 'At least an inch: most beds can skip watering this week.' : 'Under the inch a week a vegetable garden wants: water deeply to make up the difference.');
+    const sp = sn.spring, fl = sn.fall;
+    // through mid-June a frost may not be the last; after that it was
+    if (sp && !fl && (m < 6 || (m === 6 && d <= 15))) {
+      const ago = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - fromYmd(sp.d)) / DAY_MS);
+      row('Most recent frost', fmt(mdOf(sp.d)), `${sp.f}°F at the airport, ${ago === 0 ? 'this morning' : ago === 1 ? 'yesterday' : `${ago} days ago`}. NOAA’s median last frost is ${fmt(FROST_MEDIAN.spring)}; one year in ten has one after May 21.`);
+    } else if (sp && !fl) row(`Last spring frost, ${sn.year}`, fmt(mdOf(sp.d)), `${sp.f}°F at the airport, ${fromMedian(sp.d, FROST_MEDIAN.spring)}.`);
+    if (fl) {
+      const free = sp ? Math.round((fromYmd(fl.d) - fromYmd(sp.d)) / DAY_MS) : null;
+      row(`First fall frost, ${sn.year}`, fmt(mdOf(fl.d)), `${fl.f}°F at the airport, ${fromMedian(fl.d, FROST_MEDIAN.fall)}.`
+        + (sp ? ` The last spring frost was ${fmt(mdOf(sp.d))}: ${free} frost-free days, against NOAA’s normal of about 150.` : ''));
+    }
+    if (rows.length > (LOCAL.soil ? 1 : 0)) src.push('Frost and rain: Wausau airport, from NOAA’s Regional Climate Centers.');
+  }
+  el.hidden = !rows.length;
+  el.innerHTML = rows.length ? `<h3>Measured near Wausau</h3><dl class="local-rows">${rows.join('')}</dl>
+    <p class="local-src">${src.join(' ')}</p>
+    <p class="local-how"><a href="sources.html#local" target="_blank" rel="noopener">How we use these</a></p>` : '';
+  if (EMBEDDED) postEmbedHeight();
+}
+// the Weather Service's own frost or freeze product for Wausau, under the front's advice, in its words
+function renderOfficial() {
+  const art = document.querySelector('#wx-advice .wx-status');
+  if (!art) return;
+  const old = art.querySelector('.nws-official');
+  if (old) old.remove();
+  const a = LOCAL.alerts[0];
+  if (!a) return;
+  const until = a.ends || a.expires, when = until ? shortTime(until) : '';
+  art.insertAdjacentHTML('beforeend', `<p class="nws-official" role="note">${FLAKE}The National Weather Service has a <b>${escq(a.event)}</b> in effect for the Wausau area${when ? ` until ${when}` : ''}.</p>`);
 }
 async function loadWeather() {
   if (weatherBusy) return;
@@ -6623,6 +6773,7 @@ document.addEventListener('visibilitychange', () => {
     safe('weather statics', () => renderWxStatics(currentMinLow));
   }
   if (Date.now() - weatherAt > 3600000) loadWeather();
+  if (Date.now() - localAt > 3600000) loadLocal();
 });
 
 // ---------- boot ----------
@@ -6649,6 +6800,7 @@ safe('ask a gardener', renderAsk);
 document.documentElement.classList.remove('booting');
 safe('deep link', applyHash);
 loadWeather();
+loadLocal();
 </script>
 </body>
 </html>

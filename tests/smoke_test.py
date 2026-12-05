@@ -92,8 +92,40 @@ def forecast_fixture(now, low):
     return {"properties": {"updateTime": now.isoformat(), "periods": periods}}
 
 
-def stub_network(page, now, nws="ok", low=48):
-    calls = {"points": 0, "forecast": 0, "mode": nws}
+def season_fixture(now, last_spring=(5, 11), first_fall=(10, 16), rain=0.10):
+    """the airport's daily record as ACIS returns it: [date, low, rain], March 1 of the growing year through yesterday"""
+    year = now.year - (1 if now.month <= 2 else 0)
+    day, end, rows = datetime(year, 3, 1), min(datetime(now.year, now.month, now.day) - timedelta(days=1), datetime(year, 11, 30)), []
+    while day <= end:
+        md = (day.month, day.day)
+        low = 29 if md == last_spring else 28 if md < last_spring else 30 if md >= first_fall else 52
+        rows.append([day.strftime("%Y-%m-%d"), str(low), "T" if day.day == 1 else f"{rain:.2f}"])
+        day += timedelta(days=1)
+    return {"meta": {"name": "WAUSAU ASOS"}, "data": rows}
+
+
+def soil_fixture(now, temps=((51, 54), (52, 55), (52, 56))):
+    """Wisconet's daily 4-inch soil temperatures: one row a day, stamped the morning after"""
+    t0 = int(now.timestamp())
+    return {"fieldlist": [{"id": 38, "standard_name": "daily_soil_temp_f_max@4in"}, {"id": 39, "standard_name": "daily_soil_temp_f_min@4in"}],
+            "data": [{"collection_time": t0 - (len(temps) - 1 - i) * 86400 - 3600, "measures": [[38, hi], [39, lo]]} for i, (lo, hi) in enumerate(temps)]}
+
+
+def stub_network(page, now, nws="ok", low=48, local=None):
+    calls = {"points": 0, "forecast": 0, "mode": nws, "alerts": 0, "soil": 0, "season": 0}
+    local = local or {}
+
+    def feed(name, body):
+        def handler(route):
+            calls[name] += 1
+            if local.get(name) == "fail":
+                return route.fulfill(status=503, body="{}")
+            route.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=json.dumps(body()))
+        return handler
+
+    page.route("https://api.weather.gov/alerts/**", feed("alerts", lambda: {"type": "FeatureCollection", "features": [{"properties": a} for a in (local.get("alerts") or [])]}))
+    page.route("https://wisconet.wisc.edu/**", feed("soil", lambda: soil_fixture(now, local["soil"]) if isinstance(local.get("soil"), (list, tuple)) else soil_fixture(now)))
+    page.route("https://data.rcc-acis.org/**", feed("season", lambda: season_fixture(now, **(local["season"] if isinstance(local.get("season"), dict) else {}))))
     page.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
 
     def points(route):
@@ -115,7 +147,7 @@ def stub_network(page, now, nws="ok", low=48):
 
 
 def open_page(browser, base, path="/index.html", scheme="light", when=FIXED, nws="ok", low=48,
-              viewport=None, mobile=False, storage=None, locale="en-US"):
+              viewport=None, mobile=False, storage=None, locale="en-US", local=None):
     ctx = browser.new_context(color_scheme=scheme, timezone_id=TZ, is_mobile=mobile, has_touch=mobile, locale=locale,
                               viewport=viewport or {"width": 1280, "height": 900}, accept_downloads=True)
     page = ctx.new_page()
@@ -123,7 +155,7 @@ def open_page(browser, base, path="/index.html", scheme="light", when=FIXED, nws
     page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
     page.on("console", lambda m: errors.append(f"console.error: {m.text}") if m.type == "error" else None)
     page.clock.set_fixed_time(when)
-    calls = stub_network(page, when, nws, low)
+    calls = stub_network(page, when, nws, low, local)
     if storage:
         page.add_init_script(
             "if (!sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1');"
@@ -3930,9 +3962,88 @@ def test_garden_all_year_v183(s, browser, base):
         ctx.close()
 
 
+
+def test_local_conditions_v184(s, browser, base):
+    # v1.84: three public feeds read in the browser, each allowed to fail quietly: the Weather Service's own frost and
+    # freeze products, soil temperature at the nearest Wisconet station, and the airport's record for this year's
+    # frost dates and the week's rain.
+    local = "document.getElementById('wx-local')"
+    rows = f"[...{local}.querySelectorAll('.lr')].map(r => [...r.children].map(c => c.textContent.replace(/\\s+/g, ' ').trim()))"
+    # May: soil temperature with what it means for sowing, the latest frost, the week's rain against an inch
+    ctx, page, errors, calls = open_page(browser, base, path="/index.html#weather", when=central(2027, 5, 20), low=50)
+    page.wait_for_function(f"() => !{local}.hidden")
+    q = page.evaluate
+    may = q(rows)
+    s.check(q(f"{local}.querySelector('h3').textContent") == "Measured near Wausau"
+            and may[0] == ["Soil at 4 inches", "53°F 3-day average", "Warm enough for cool-season seeds: peas, spinach, lettuce, radishes, carrots, and beets. Heat-lovers wait for 65°F or warmer."]
+            and may[1] == ["Rain, past 7 days", "0.70 in.", "Under the inch a week a vegetable garden wants: water deeply to make up the difference."]
+            and may[2][:2] == ["Most recent frost", "May 11"] and may[2][2].startswith("29°F at the airport, 9 days ago."),
+            f"local: in May the card gives soil temperature, the week's rain and the latest frost, each with what it means ({may})")
+    src = q(f"[{local}.querySelector('.local-src').textContent.replace(/\\s+/g, ' ').trim(), {local}.querySelector('.local-how a').getAttribute('href')]")
+    s.check("Wisconet (UW–Madison) station at Marshfield, about 27 miles southwest of Wausau" in src[0] and "Wausau airport, from NOAA’s Regional Climate Centers" in src[0] and src[1] == "sources.html#local",
+            f"local: the card says where each number was measured and links to how it's used ({src})")
+    s.check(calls["alerts"] == 1 and calls["soil"] == 1 and calls["season"] == 1 and not errors, f"local: one request to each feed, no errors ({calls}, {errors[:2]})")
+    page.reload()
+    page.wait_for_function(f"() => !{local}.hidden")
+    s.check(calls["soil"] == 1 and calls["season"] == 1, f"local: a reload within a few hours uses the kept readings ({calls})")
+    bands = q("[40, 46, 52, 60, 66, 70, 73].map(soilLine).map(t => t.split(/[:.]/)[0])")
+    s.check(bands == ["Too cold for seeds yet", "Warm enough for the hardiest seeds", "Warm enough for cool-season seeds", "Warm enough for cool-season crops and the cabbage family",
+                      "Warm enough for cucumbers and peppers", "Warm enough for tomatoes and squash too", "Warm enough for everything, beans and squash included"],
+            f"local: soil temperature reads in seven bands ({bands})")
+    ctx.close()
+
+    # a Freeze Warning from the Weather Service shows under the front's advice, in its own words
+    ends = "2027-05-21T08:00:00-05:00"   # 8 a.m. Central, as the Weather Service writes it
+    ctx, page, errors, calls = open_page(browser, base, path="/index.html#weather", when=central(2027, 5, 20), low=30,
+                                         local={"alerts": [{"event": "Wind Advisory", "ends": ends}, {"event": "Freeze Warning", "ends": ends, "areaDesc": "Marathon"}]})
+    page.wait_for_function("() => !!document.querySelector('.wx-status .nws-official')")
+    off = page.evaluate("[...document.querySelectorAll('.wx-status .nws-official')].map(p => p.textContent.replace(/\\s+/g, ' ').trim())")
+    s.check(off == ["The National Weather Service has a Freeze Warning in effect for the Wausau area until Fri 8:00 AM."],
+            f"local: an official frost or freeze product is quoted under the advice, and other alerts are left out ({off})")
+    ctx.close()
+
+    # every feed down: no card, no errors, the rest of This Week as before
+    ctx, page, errors, calls = open_page(browser, base, path="/index.html#weather", when=central(2027, 5, 20), low=50, local={"alerts": "fail", "soil": "fail", "season": "fail"})
+    page.wait_for_timeout(1200)
+    down = page.evaluate(f"[{local}.hidden, !!document.querySelector('.nws-official'), document.querySelectorAll('.wx-card').length, !!document.querySelector('#wx-windows .task-list')]")
+    s.check(down == [True, False, 7, True], f"local: with every feed down the card stays away and This Week is whole ({down})")
+    ctx.close()
+
+    # summer and fall: the week's rain, then this year's frost dates against the median
+    ctx, page, errors, calls = open_page(browser, base, path="/index.html#weather", when=central(2027, 7, 15), low=60, local={"season": {"rain": 0.2}})
+    page.wait_for_function(f"() => !{local}.hidden")
+    jul = page.evaluate(rows)
+    s.check(calls["soil"] == 0 and calls["alerts"] == 1 and jul == [["Rain, past 7 days", "1.40 in.", "At least an inch: most beds can skip watering this week."],
+                                                                   ["Last spring frost, 2027", "May 11", "29°F at the airport, 5 days after the median (May 6)."]],
+            f"local: in July the card has the week's rain and the year's last spring frost; soil temperature has stepped aside ({jul}, {calls})")
+    ctx.close()
+    ctx, page, errors, calls = open_page(browser, base, path="/index.html#weather", when=central(2026, 12, 5), low=14)
+    page.wait_for_function(f"() => !{local}.hidden")
+    dec = page.evaluate(rows)
+    s.check(calls["soil"] == 0 and calls["alerts"] == 0 and dec == [["First fall frost, 2026", "Oct 16",
+            "30°F at the airport, 12 days after the median (Oct 4). The last spring frost was May 11: 158 frost-free days, against NOAA’s normal of about 150."]],
+            f"local: in winter the card is the season that just ended ({dec}, {calls})")
+    ctx.close()
+    ctx, page, errors, calls = open_page(browser, base, path="/index.html#weather", when=central(2027, 1, 20), low=5)
+    page.wait_for_function(f"() => !{local}.hidden")
+    s.check(page.evaluate(rows)[0][0] == "First fall frost, 2026", "local: after New Year the card still speaks of last year's season")
+    ctx.close()
+
+    # phones, dark mode, and the article frame
+    for name, kw in (("phone", {"viewport": {"width": 390, "height": 844}, "mobile": True}), ("dark", {"scheme": "dark"})):
+        ctx, page, errors, calls = open_page(browser, base, path="/index.html#weather", when=central(2027, 5, 20), low=30,
+                                             local={"alerts": [{"event": "Frost Advisory", "ends": ends}]}, **kw)
+        page.wait_for_function(f"() => !{local}.hidden && !!document.querySelector('.nws-official')")
+        page.add_script_tag(path=str(AXE))
+        v = page.evaluate(AXE_RUN)
+        over = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        s.check(not v and over <= 0, f"axe (local conditions, {name}): no WCAG 2.2 A/AA violations, no sideways scroll ({'; '.join(v[:4])}; {over})")
+        ctx.close()
+
+
 TESTS = [test_boot, test_polish_v17, test_contrast, test_tabs_history_modal, test_calendar, test_guides_favorites_notes,
          test_weather, test_seasons, test_tasks, test_reminders, test_community, test_ask, test_launch_mode,
-         test_storage_tamper, test_embedded, test_mobile, test_print, test_sources_page, test_safety, test_small_fixes, test_newspaper, test_desktop_type, test_frost_alert, test_pressed_states, test_new_plants, test_planting_verbs, test_guide_ending, test_readability, test_harvest_labels_and_bulbs, test_open_now_group, test_keyboard_path, test_round6_fixes, test_phone_first_screen, test_round7_fixes, test_now_next_status, test_round8_fixes, test_returning_reader, test_newsletter_link, test_steady_load, test_keyboard_sr, test_touch, test_links_and_address, test_forms, test_locale, test_typography, test_phone_chart_and_status, test_wording_table, test_ask_send, test_guide_picture_and_timeline, test_motion, test_frost_rime, test_link_previews, test_short_list_count, test_guide_dialog_fixes, test_spring_frost_clarity, test_phone_chip_and_picture, test_smaller_items_v163, test_rail_tip, test_embed_guide_in_view, test_one_status_language, test_small_misfires_v167, test_frost_cover_help, test_hard_freeze_and_cards, test_keyboard_paths_v170, test_freeze_later_and_marks_v171, test_text_and_links_v172, test_later_freeze_alert_v173, test_warnings_v176, test_warnings_v178, test_quick_wins_v179, test_launch_state_v180, test_planning_season_v181, test_wordpress_block, test_embed_after_guide_v182, test_garden_all_year_v183]
+         test_storage_tamper, test_embedded, test_mobile, test_print, test_sources_page, test_safety, test_small_fixes, test_newspaper, test_desktop_type, test_frost_alert, test_pressed_states, test_new_plants, test_planting_verbs, test_guide_ending, test_readability, test_harvest_labels_and_bulbs, test_open_now_group, test_keyboard_path, test_round6_fixes, test_phone_first_screen, test_round7_fixes, test_now_next_status, test_round8_fixes, test_returning_reader, test_newsletter_link, test_steady_load, test_keyboard_sr, test_touch, test_links_and_address, test_forms, test_locale, test_typography, test_phone_chart_and_status, test_wording_table, test_ask_send, test_guide_picture_and_timeline, test_motion, test_frost_rime, test_link_previews, test_short_list_count, test_guide_dialog_fixes, test_spring_frost_clarity, test_phone_chip_and_picture, test_smaller_items_v163, test_rail_tip, test_embed_guide_in_view, test_one_status_language, test_small_misfires_v167, test_frost_cover_help, test_hard_freeze_and_cards, test_keyboard_paths_v170, test_freeze_later_and_marks_v171, test_text_and_links_v172, test_later_freeze_alert_v173, test_warnings_v176, test_warnings_v178, test_quick_wins_v179, test_launch_state_v180, test_planning_season_v181, test_wordpress_block, test_embed_after_guide_v182, test_garden_all_year_v183, test_local_conditions_v184]
 
 
 def main():
