@@ -945,7 +945,7 @@ def test_small_fixes(s, browser, base):
     s.check(q("""[...document.querySelectorAll('#cal-filters .fbtn, #guide-filters .fbtn, #bookmark-btn')].every(b =>
       [...b.childNodes].every(n => n.nodeType !== 3 || !/[\\u2600-\\u27BF\\u{1F300}-\\u{1FAFF}]/u.test(n.textContent)))"""),
             "a11y: emoji and stars in buttons are hidden from screen readers")
-    s.check(q("document.getElementById('cal-hint') === null"), "reminders: the star tip lives in the empty My plants view, not above the calendar")
+    s.check(q("document.getElementById('cal-hint') === null"), "reminders: the star tip lives in the empty My garden view, not above the calendar")
     page.click(".zone-about summary")
     body = q("document.querySelector('.zone-about').open ? document.querySelector('.za-body').textContent : ''")
     s.check("May 21" in body and q("document.querySelector('.za-body a').getAttribute('href')") == "sources.html#climate",
@@ -1164,9 +1164,9 @@ def test_pressed_states(s, browser, base):
             and q("document.querySelector('#cal-filters .fbtn[data-view=list]').getAttribute('aria-pressed')") == "true",
             "a11y: the List view is announced and pressed")
     page.click('#cal-filters .fbtn[data-cat="fav"]')
-    s.check(q("document.getElementById('cal-live').textContent") == "No plants starred yet."
+    s.check(q("document.getElementById('cal-live').textContent") == "Nothing in your garden yet."
             and "Reminders" in q("document.querySelector('#cal-grid .empty').textContent"),
-            "a11y: an empty My plants view says so, and explains starring and Reminders")
+            "a11y: an empty My garden view says so, and explains starring and Reminders")
     page.click("#tab-guides")
     page.click('#guide-filters .fbtn[data-cat="herb"]')
     s.check(q("document.querySelector('#guide-filters .fbtn[data-cat=herb]').getAttribute('aria-pressed')") == "true"
@@ -1428,7 +1428,7 @@ def test_phone_first_screen(s, browser, base):
     short = q("() => [document.querySelectorAll('#cal-grid .cal-group').length, document.querySelectorAll('#cal-grid .cal-group-h').length, (o => o.indexOf(false) < 0 || o.slice(o.indexOf(false)).every(x => !x))([...document.querySelectorAll('#cal-grid .cal-name')].map(e => openBarsFor(PLANT_BY_ID[e.dataset.open]).length > 0))]")
     s.check(short == [1, 0, True], f"phone: Now & next is one list with no category heads: open windows first, then what opens next ({short})")
     page.click('.foot-actions [data-act="ics"]')
-    s.check("Star a few plants first" in q("document.getElementById('toast').textContent"), "phone: the footer's Reminders works like the toolbar's")
+    s.check("Add a few plants to your garden first" in q("document.getElementById('toast').textContent"), "phone: the footer's Reminders works like the toolbar's")
     page.click("#tab-weather")
     wx = q("""() => { const el = document.getElementById('wx-windows'), h4 = el.querySelector('h4');
       const openRows = [...el.querySelectorAll('.task')].filter(r => !h4 || (r.compareDocumentPosition(h4) & 4)).length;
@@ -1499,7 +1499,7 @@ def test_round7_fixes(s, browser, base):
             "focus: This Week's See all opens the calendar with focus on the pressed chip")
     s.no_errors(errors, "round 7 (May)")
     ctx.close()
-    # phone: chips keep the row; Chart/List on the card's first line; pressed chip in view; My plants moves up
+    # phone: chips keep the row; Chart/List on the card's first line; pressed chip in view; My garden moves up
     ctx, page, errors, _ = open_page(browser, base, when=may, viewport={"width": 375, "height": 812}, mobile=True)
     q = page.evaluate
     page.click('#cal-filters .fbtn[data-cat="all"]')
@@ -1514,7 +1514,7 @@ def test_round7_fixes(s, browser, base):
     q("() => showPanel('guides', false)")
     page.click('.pcard[data-open="tomato"] .star')
     order = q("[...document.querySelectorAll('#cal-filters .chips .fbtn')].map(b => b.dataset.cat).slice(0, 3).join()")
-    s.check(order == "short,fav,all", f"phone: once something is starred, My plants sits beside Now & next ({order})")
+    s.check(order == "short,fav,all", f"phone: once something is starred, My garden sits beside Now & next ({order})")
     page.click('.pcard[data-open="tomato"] .star')
     order = q("[...document.querySelectorAll('#cal-filters .chips .fbtn')].map(b => b.dataset.cat).join()")
     s.check(order.endswith("herb,fav"), f"phone: with nothing starred, it goes back to the end ({order})")
@@ -1545,15 +1545,15 @@ def test_now_next_status(s, browser, base):
     s.check(s1 > 50 and abs(s2 - s1) <= 4, f"phone chart: a List round-trip brings the chart back to today ({s1} -> {s2})")
     s.no_errors(errors, "now & next (May)")
     ctx.close()
-    # October phone, a starred tomato: the note says plus starred; My plants after the list opens at today
+    # October phone, a starred tomato: the note says plus starred; My garden after the list opens at today
     ctx, page, errors, _ = open_page(browser, base, when=central(2026, 10, 5), viewport={"width": 375, "height": 812}, mobile=True,
                                      storage={"wg:favs": json.dumps(["tomato", "peony"])})
     q = page.evaluate
     head = q("document.querySelector('#cal-head .cal-count').textContent")
-    s.check(head == "2 open now, plus starred", f"now & next: the phone note owns up to starred plants ({head})")
+    s.check(head == "2 open now, plus yours", f"now & next: the phone note owns up to starred plants ({head})")
     page.click('#cal-filters .fbtn[data-cat="fav"]')
     view = q("() => [calView, Math.round(document.querySelector('.cal-scroll').scrollLeft)]")
-    s.check(view[0] == "chart" and view[1] > 50, f"phone chart: My plants opens at today, not on an empty March ({view})")
+    s.check(view[0] == "chart" and view[1] > 50, f"phone chart: My garden opens at today, not on an empty March ({view})")
     s.no_errors(errors, "now & next (October)")
     ctx.close()
     # a spring frost night: descriptions and status lines follow the forecast once it lands
@@ -1690,7 +1690,7 @@ def test_returning_reader(s, browser, base):
       return { clamped: w.scrollHeight > w.clientHeight + 1, news: getComputedStyle(w.querySelector('.w-news')).display,
                visible: w.innerText.replace(/\\s+/g, ' ').trim(), count: document.getElementById('cal-count').textContent, inMain: !!document.querySelector('main .welcome') }; }""")
     s.check(not ph["clamped"] and ph["news"] == "none" and ph["visible"] == "★ Broccoli — plant through today. See what’s open →"
-            and ph["count"] == "9 of 57 open now · 6 soon, plus starred" and not ph["inMain"],
+            and ph["count"] == "9 of 57 open now · 6 soon, plus yours" and not ph["inMain"],
             f"returning reader (phone): the whole deadline shows and the count is short ({ph})")
     s.no_errors(errors, "returning reader (phone)")
     ctx.close()
@@ -2005,13 +2005,13 @@ def test_links_and_address(s, browser, base):
     page.click('#cal-filters .fbtn[data-view="chart"]')
     s.check(page.url.endswith("/index.html?ref=story#calendar"), f"address: back on the defaults, only the page's own parameters remain ({page.url})")
 
-    # sharing: the view, except "My plants" (it lives on this device); a guide's link, reminders, and submissions: none
+    # sharing: the view, except "My garden" (it lives on this device); a guide's link, reminders, and submissions: none
     page.click('#cal-filters .fbtn[data-cat="fav"]')
     page.click("#tab-guides")
     page.click('#guide-filters .fbtn[data-cat="herb"]')
     u = q("() => [location.search, shareUrl(), ownUrl(), toolUrl(), buildICS(new Date(2027, 4, 20)).ics.replace(/\\r\\n /g, '')]")
     s.check(u[0] == "?ref=story&calendar=my-plants&guides=herbs" and u[1] == base + "/index.html?ref=story&guides=herbs#guides",
-            f"share: a shared link keeps the view but not My plants ({u[0]} -> {u[1]})")
+            f"share: a shared link keeps the view but not My garden ({u[0]} -> {u[1]})")
     s.check(u[2] == base + "/index.html?ref=story" and u[3] == u[2] and f"URL:{u[2]}\r\n" in u[4],
             f"share: a guide's own link and the reminders point to the tool without the view ({u[2]}, {u[3]})")
 
@@ -2693,8 +2693,8 @@ def test_motion(s, browser, base):
         gone = True
     except Exception:
         gone = False
-    s.check(gone and q("document.querySelector('#guide-filters .fbtn[data-cat=fav]').textContent") == "★ My plants (1)",
-            "motion: the sprout clears itself, and the My plants count reads as before")
+    s.check(gone and q("document.querySelector('#guide-filters .fbtn[data-cat=fav]').textContent") == "★ My garden (1)",
+            "motion: the sprout clears itself, and the My garden count reads as before")
     page.click('.pcard[data-open="kale"] .star')
     s.check(q("document.querySelectorAll('.sprout-pop').length") == 0, "motion: un-starring sends nothing up")
     s.check(q("getComputedStyle(document.querySelector('.pcard .plant-art .stars')).display") == "none", "night sky: no stars in light mode")
@@ -3446,7 +3446,7 @@ FOCUS_HIDDEN = """() => { const a = document.activeElement; if (!a || a === docu
 
 def test_quick_wins_v179(s, browser, base):
     # v1.79: axe-core (vendored, pinned) finds no WCAG 2.2 A/AA failures in any view; Tab never lands on something
-    # hidden under the tool's own messages; ★ My plants travels as a link (?plants=…) that opens just those plants
+    # hidden under the tool's own messages; ★ My garden travels as a link (?plants=…) that opens just those plants
     phone = {"viewport": {"width": 375, "height": 812}, "mobile": True}
     views = [("desktop", {}, None), ("dark", {"scheme": "dark"}, None), ("phone", phone, None),
              ("guide", {}, "openModal('mayapple')"), ("dark guide", {"scheme": "dark"}, "openModal('daylily')"),
@@ -3475,7 +3475,7 @@ def test_quick_wins_v179(s, browser, base):
             s.check(not hidden, f"focus ({name} {path}): Tab never lands on something hidden under a message or bar ({hidden[:3]})")
             ctx.close()
 
-    # Share my list: only on My plants with something starred; the link names the starred plants with plain commas
+    # Share my list: only on My garden with something starred; the link names the starred plants with plain commas
     ctx, page, errors, _ = open_page(browser, base, path="/index.html#guides", storage={"wg:favs": json.dumps(["garlic", "tomato"])})
     q = page.evaluate
     btn = "document.getElementById('share-list-btn').hidden"
@@ -3483,7 +3483,7 @@ def test_quick_wins_v179(s, browser, base):
     page.click('#guide-filters .fbtn[data-cat="fav"]')
     after, url = q(btn), q("listUrl()")
     s.check(before and not after and url.endswith("?plants=tomato,garlic#guides"),
-            f"shared list: Share my list shows on My plants once something's starred, and links those plants ({before}, {after}, {url})")
+            f"shared list: Share my list shows on My garden once something's starred, and links those plants ({before}, {after}, {url})")
     ctx.close()
     coarse = browser.browser_type.launch(args=["--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1"])
     try:
@@ -3508,8 +3508,8 @@ def test_quick_wins_v179(s, browser, base):
     kept = q("""() => ({ favs: JSON.parse(localStorage.getItem('wg:favs') || '[]').sort().join(), cat: guideCat, note: document.getElementById('shared-note').hidden,
       search: location.search, toast: document.getElementById('toast').textContent })""")
     s.check(kept["favs"] == "garlic,lupine,tomato" and kept["cat"] == "fav" and kept["note"] and "plants=" not in kept["search"]
-            and kept["toast"].startswith("Added 3 plants to ★ My plants"),
-            f"shared list: Add them keeps the list in My plants and leaves the shared view ({kept})")
+            and kept["toast"].startswith("Added 3 plants to ★ My garden"),
+            f"shared list: Add them keeps the list in My garden and leaves the shared view ({kept})")
     s.check(not errors, f"shared list: no console errors ({errors[:3]})")
     ctx.close()
 
@@ -3647,12 +3647,14 @@ def test_planning_season_v181(s, browser, base):
     got = q("""() => ({ favs: JSON.parse(localStorage.getItem('wg:favs') || '[]').sort().join(), pressed: [...document.querySelectorAll('.plan-tile[aria-pressed="true"]')].map(t => t.dataset.planId).sort().join(),
       mine: document.getElementById('plan-mine').textContent.replace(/\\s+/g, ' ').trim(), steps: [...document.querySelectorAll('.pm-steps li')].map(l => l.textContent.replace(/\\s+/g, ' ').trim()),
       chip: document.querySelector('#cal-filters .fbtn[data-cat="fav"]').textContent.trim(), star: document.querySelector('.pcard .star[data-fav="tomato"]').getAttribute('aria-pressed'),
-      acts: [...document.querySelectorAll('.pm-acts > *')].map(b => b.textContent) })""")
-    s.check(got["favs"] == "pepper,tomato,zinnia" and got["pressed"] == "pepper,tomato,zinnia" and got["mine"].startswith("Your 2027 garden 3 plants picked. Your first date is Apr 1, 126 days away.")
-            and got["steps"] == ["Apr 1 Bell Pepper: start indoors", "Apr 10 Tomato: start indoors", "May 25 Zinnia: direct sow"]
-            and got["chip"] == "★ My plants (3)" and got["star"] == "true"
-            and got["acts"] == ["See my calendar", "Add reminders", "Print my 2027 calendar", "Share my list"],
-            f"planning season: each pick is a star, and the strip gives the list its first dates and its four next steps ({got})")
+      acts: [...document.querySelectorAll('.pm-acts > *')].map(b => b.textContent), keep: [...document.querySelectorAll('#plan-keep .mbtn')].map(b => b.textContent),
+      keepOpen: document.getElementById('plan-keep').open })""")
+    s.check(got["favs"] == "pepper,tomato,zinnia" and got["pressed"] == "pepper,tomato,zinnia" and got["mine"].startswith("Your 2027 garden 3 plants picked. Your first date is May 25, 180 days away.")
+            and got["steps"] == ["May 25 Tomato: plant out (or start indoors Apr 10)", "May 25 Zinnia: direct sow", "Jun 5 Bell Pepper: plant out (or start indoors Apr 1)"]
+            and got["chip"] == "★ My garden (3)" and got["star"] == "true"
+            and got["acts"] == ["See my calendar", "Print my 2027 calendar"] and got["keep"] == ["Send it to myself", "Add the dates to my calendar", "Get WPR’s free newsletter"]
+            and got["keepOpen"] and "Saved in this browser. Send it to yourself so it can’t get lost." in got["mine"],
+            f"planning season: each pick is a star; the strip gives first dates for plants the reader buys, and ways to keep the plan ({got})")
     page.click('.plan-tile[data-plan-id="zinnia"]')
     s.check(q("JSON.parse(localStorage.getItem('wg:favs')).sort().join()") == "pepper,tomato", "planning season: tapping a picked plant takes it back out")
 
@@ -3664,8 +3666,8 @@ def test_planning_season_v181(s, browser, base):
     pr = q("""() => ({ n: window.__printed, plan: document.body.classList.contains('print-plan'), title: document.getElementById('print-title').textContent,
       dates: [...document.querySelectorAll('#print-dates p')].map(x => x.textContent), cat: calCat, kept: JSON.parse(localStorage.getItem('wg:garden')) })""")
     s.check(pr["n"] == 1 and pr["plan"] and pr["title"] == "The Kowalski garden · 2027 planting calendar" and pr["cat"] == "fav" and pr["kept"] == "The Kowalski garden"
-            and pr["dates"] == ["Tomato Start seeds indoors Apr 10–Apr 25 · Transplant / plant out May 25–Jun 10 · Harvest Jul 25–Sep 30",
-                                "Bell Pepper Start seeds indoors Apr 1–Apr 15 · Transplant / plant out Jun 5–Jun 15 · Harvest Aug 1–Sep 25"],
+            and pr["dates"] == ["Tomato Transplant / plant out May 25–Jun 10 · Harvest Jul 25–Sep 30",
+                                "Bell Pepper Transplant / plant out Jun 5–Jun 15 · Harvest Aug 1–Sep 25"],
             f"print: the reader's calendar prints under their own name and year, with every date beneath the chart ({pr})")
     page.emulate_media(media="print")
     shown = q("""[getComputedStyle(document.getElementById('print-title')).display, getComputedStyle(document.getElementById('print-dates')).display,
@@ -3683,11 +3685,11 @@ def test_planning_season_v181(s, browser, base):
       arts: document.querySelectorAll('.front-plan .fp-art').length, front: document.querySelector('.front-plan .plan-go').textContent.trim(),
       win: document.getElementById('wx-windows').textContent.replace(/\\s+/g, ' ') })""")
     s.check(road["label"] == "Road to spring" and road["h"] == "Road to spring" and road["now"] == 1
-            and road["stops"] == ["~Oct 1 First-frost date 56 days ago", "Today Nov 26", "Late Feb Onion seeds under lights about 12 weeks", "Mar 5 Indoor seed-starting begins 99 days",
-                                  "Apr 1 ★ Yours: Bell Pepper: start indoors 126 days", "Apr 10 ★ Yours: Tomato: start indoors 135 days", "~May 15 Last-frost date 170 days"]
+            and road["stops"] == ["~Oct 1 First-frost date 56 days ago", "Today Nov 26", "Apr 15 Outdoor planting begins 140 days", "~May 15 Last-frost date 170 days",
+                                  "May 25 ★ Yours: Tomato: plant out 180 days", "Jun 5 ★ Yours: Bell Pepper: plant out 191 days"]
             and road["go"].startswith("Your 2027 garden"), f"road to spring: today sits between the two frost dates, with the reader's first dates on it ({road['stops']})")
     s.check(road["head"] == "Plan next year’s garden" and road["arts"] == 2 and road["front"].startswith("2 plants in your 2027 garden")
-            and "Your plants’ first dates" in road["win"] and "Bell Pepper — start indoors opens Apr 1" in road["win"],
+            and "Your plants’ first dates" in road["win"] and "Bell Pepper — plant out opens Jun 5" in road["win"],
             f"This Week in winter: the front shows the reader's picks and their first dates ({road['head']}, {road['arts']}, {road['front']})")
     page.click('.front-plan .plan-go')
     back = q("[currentPanel, document.activeElement && document.activeElement.id]")
@@ -3697,11 +3699,12 @@ def test_planning_season_v181(s, browser, base):
 
     # with nothing picked the road names the three most people wait for, and the front offers six to start from
     ctx, page, errors, _ = open_page(browser, base, path="/index.html#weather", when=winter, low=14)
-    empty = page.evaluate("""({ stops: [...document.querySelectorAll('.road li')].map(l => l.textContent.replace(/\\s+/g, ' ').trim()).slice(4, 7),
+    empty = page.evaluate("""({ stops: [...document.querySelectorAll('.road li')].map(l => l.textContent.replace(/\\s+/g, ' ').trim()).slice(2),
       go: document.querySelector('.road-go').textContent.trim(), arts: document.querySelectorAll('.front-plan .fp-art').length, win: document.getElementById('wx-windows').textContent })""")
-    s.check(empty["stops"] == ["Apr 1 Bell Pepper: start indoors 126 days", "Apr 10 Tomato: start indoors 135 days", "Apr 20 Snap Peas: direct sow 145 days"]
+    s.check(empty["stops"] == ["Apr 15 Outdoor planting begins 140 days", "Apr 20 Snap Peas: direct sow 145 days", "~May 15 Last-frost date 170 days",
+                               "May 25 Tomato: plant out 180 days", "Jun 5 Bell Pepper: plant out 191 days"]
             and empty["go"].startswith("Pick your 2027 plants") and empty["arts"] == 6 and "First up next spring" in empty["win"],
-            f"road to spring: with nothing picked it names peppers, tomatoes and peas ({empty['stops']})")
+            f"road to spring: with nothing picked it names peas, tomatoes and peppers by the dates a buyer acts on ({empty['stops']})")
     ctx.close()
 
     # the winter front follows the month; the board and the road leave when seed-starting begins
@@ -3734,7 +3737,7 @@ def test_planning_season_v181(s, browser, base):
     took = page.evaluate("""({ favs: JSON.parse(localStorage.getItem('wg:favs') || '[]').sort().join(), form: !document.getElementById('plan-print').hidden,
       search: location.search, cat: calCat, tab: currentPanel })""")
     s.check(took["favs"] == "basil,tomato" and took["form"] and "plants=" not in took["search"] and "print=" not in took["search"] and took["cat"] == "fav" and took["tab"] == "calendar",
-            f"print link: the list joins My plants on the tool's own page, with the name field ready ({took})")
+            f"print link: the list joins My garden on the tool's own page, with the name field ready ({took})")
     ctx.close()
 
     # phones and assistive technology
@@ -3841,9 +3844,95 @@ def test_embed_after_guide_v182(s, browser, base):
         coarse.close()
 
 
+
+def test_garden_all_year_v183(s, browser, base):
+    # v1.83: the reader says whether they buy plants or start from seed, and their dates, road, reminders and print
+    # follow; from March the board is one line about "Your 2027 garden"; in summer the harvest leads.
+    winter, favs = central(2026, 12, 5), {"wg:favs": json.dumps(["tomato", "pepper", "zinnia"])}
+    ctx, page, errors, _ = open_page(browser, base, when=winter, low=14, storage=favs)
+    q = page.evaluate
+    mode = q("[...document.querySelectorAll('#plan-grow .fbtn')].map(b => [b.textContent, b.getAttribute('aria-pressed')])")
+    s.check(mode == [["I buy plants", "true"], ["I start from seed", "false"]], f"grow: the board asks how the reader starts plants, and assumes they buy them ({mode})")
+    ics = q("buildICS().ics")
+    s.check("Tomato: transplant / plant out window opens" in ics and "start seeds indoors" not in ics.lower() and "?plants=tomato,pepper,zinnia#guides" in ics,
+            "grow: a buyer's reminders skip seed-starting, and each event links back to the plan")
+    page.click('#plan-grow [data-grow="seed"]')
+    seed = q("""() => ({ steps: [...document.querySelectorAll('.pm-steps li')].map(l => l.textContent.replace(/\\s+/g, ' ').trim()), kept: JSON.parse(localStorage.getItem('wg:grow')),
+      pressed: document.querySelector('#plan-grow [data-grow="seed"]').getAttribute('aria-pressed'), focus: document.activeElement.dataset.grow,
+      ics: buildICS().ics.includes('Tomato: start seeds indoors window opens') })""")
+    s.check(seed["steps"] == ["Apr 1 Bell Pepper: start indoors", "Apr 10 Tomato: start indoors", "May 25 Zinnia: direct sow"] and seed["kept"] == "seed"
+            and seed["pressed"] == "true" and seed["focus"] == "seed" and seed["ics"],
+            f"grow: starting from seed moves the first dates, the reminders and the saved choice ({seed})")
+    q("showPanel('weather', false)")
+    road = q("[...document.querySelectorAll('.road li')].map(l => l.textContent.replace(/\\s+/g, ' ').trim())")
+    s.check("Late Feb Onion seeds under lights about 11 weeks" in road and "Apr 1 ★ Yours: Bell Pepper: start indoors 117 days" in road and not [r for r in road if "Outdoor planting begins" in r],
+            f"grow: a seed-starter's road to spring has the seed-starting stops ({road})")
+    ctx.close()
+
+    # from March the board is a strip: one name, what's next, and the same ways to see, print and keep it
+    ctx, page, errors, _ = open_page(browser, base, when=central(2027, 5, 20), low=50, storage=favs)
+    q = page.evaluate
+    strip = q("""() => { const p = document.getElementById('plan'); return { hidden: p.hidden, strip: p.classList.contains('strip'), h: document.getElementById('plan-h').textContent,
+      lead: document.querySelector('.pm-lead').textContent.replace(/\\s+/g, ' ').trim(), tiles: getComputedStyle(document.querySelector('.plan-pick')).display,
+      acts: [...document.querySelectorAll('.pm-acts > *')].map(b => b.textContent), keepOpen: document.getElementById('plan-keep').open,
+      chip: document.querySelector('#cal-filters .fbtn[data-cat="fav"]').textContent.trim(), tall: Math.round(p.getBoundingClientRect().height) }; }""")
+    s.check(not strip["hidden"] and strip["strip"] and strip["h"] == "Your 2027 garden" and strip["lead"] == "3 plants. Next: May 25, Tomato: plant out."
+            and strip["tiles"] == "none" and strip["acts"] == ["See my calendar", "Print my 2027 calendar", "Add or change plants"] and not strip["keepOpen"]
+            and strip["chip"] == "★ My garden (3)" and strip["tall"] <= 170,
+            f"all year: from March the board is one line about the reader's garden, with one name for the list ({strip})")
+    page.click('[data-plan-act="edit"]')
+    opened = q("[getComputedStyle(document.querySelector('.plan-pick')).display !== 'none', document.querySelector('[data-plan-act=\"edit\"]').textContent, document.activeElement.dataset.planAct]")
+    s.check(opened == [True, "Done", "edit"], f"all year: Add or change plants opens the tiles in place ({opened})")
+    q("() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; }")
+    page.click('[data-plan-act="print"]')
+    page.click('#plan-print button[type="submit"]')
+    s.check(q("[window.__printed, document.getElementById('print-title').textContent]") == [1, "My garden · 2027 planting calendar"], "all year: the named calendar prints in season too")
+    ctx.close()
+    ctx, page, errors, _ = open_page(browser, base, when=central(2027, 5, 20), low=50)
+    s.check(page.evaluate("document.getElementById('plan').hidden"), "all year: in season the strip waits until the reader has picked a plant")
+    ctx.close()
+    ctx, page, errors, _ = open_page(browser, base, when=central(2027, 5, 28), low=50, storage=favs)
+    lead = page.evaluate("document.querySelector('.pm-lead').textContent.replace(/\\s+/g, ' ').trim()")
+    s.check(lead == "3 plants. Open now: Tomato, plant out through Jun 10, and 1 more. Next: Jun 5, Bell Pepper: plant out.", f"all year: with a window open, the strip says so, and what opens next ({lead})")
+    ctx.close()
+
+    # summer: the harvest leads This Week, and a calendar row says harvest before next April's seed-starting
+    summer = central(2027, 7, 15)
+    ctx, page, errors, _ = open_page(browser, base, path="/index.html#weather", when=summer, low=58, storage={"wg:favs": json.dumps(["tomato", "beans", "pumpkin", "zinnia"])})
+    q = page.evaluate
+    hv = q("""() => { const cards = [...document.querySelectorAll('#wx-windows .task-list')]; const h = document.querySelector('#wx-windows .harvest');
+      return { first: cards[0] === h, head: h.querySelector('h3').textContent, rows: [...h.querySelectorAll('.task')].map(t => t.textContent.replace(/\\s+/g, ' ').trim()),
+        sub: (h.querySelector('h4') || {}).textContent }; }""")
+    s.check(hv["first"] and hv["head"] == "Ready to pick" and hv["rows"] == ["★ Green Beans — harvest through Sep 20", "★ Tomato — harvest from Jul 25 · in 10 days"]
+            and hv["sub"] == "Coming up in your garden",
+            f"summer: This Week leads with what's ready to pick in the reader's garden, and what's next ({hv})")
+    ctx.close()
+    ctx, page, errors, _ = open_page(browser, base, path="/index.html#weather", when=summer, low=58)
+    anyone = page.evaluate("[...document.querySelectorAll('#wx-windows .harvest .task')].length")
+    s.check(anyone == 6 and page.evaluate("/and \\d+ more in the calendar/.test(document.querySelector('#wx-windows .harvest').textContent)"),
+            f"summer: with no garden picked, This Week lists what's in season ({anyone})")
+    ctx.close()
+    ctx, page, errors, _ = open_page(browser, base, when=summer, low=58, viewport={"width": 390, "height": 844}, mobile=True, storage={"wg:favs": json.dumps(["tomato"])})
+    due = page.evaluate("(document.querySelector('#cal-grid .cal-due[data-due=\"tomato\"]') || {}).textContent")
+    s.check(due == ", Harvest from Jul 25", f"summer: a calendar row leads with the harvest that's ten days off ({due!r})")
+    ctx.close()
+    ctx, page, errors, _ = open_page(browser, base, path="/index.html#weather", when=winter, low=14)
+    s.check(not page.evaluate("!!document.querySelector('#wx-windows .harvest')"), "summer: the harvest card keeps to the season")
+    ctx.close()
+    for name, when, kw in (("May strip", central(2027, 5, 20), {}), ("May strip, phone", central(2027, 5, 20), {"viewport": {"width": 390, "height": 844}, "mobile": True}),
+                           ("July This Week", summer, {"path": "/index.html#weather"}), ("December board, dark", winter, {"scheme": "dark"})):
+        ctx, page, errors, _ = open_page(browser, base, when=when, low=55, storage=favs, **kw)
+        page.wait_for_timeout(600)
+        page.add_script_tag(path=str(AXE))
+        v = page.evaluate(AXE_RUN)
+        over = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        s.check(not v and over <= 0, f"axe ({name}): no WCAG 2.2 A/AA violations, no sideways scroll ({'; '.join(v[:4])}; {over})")
+        ctx.close()
+
+
 TESTS = [test_boot, test_polish_v17, test_contrast, test_tabs_history_modal, test_calendar, test_guides_favorites_notes,
          test_weather, test_seasons, test_tasks, test_reminders, test_community, test_ask, test_launch_mode,
-         test_storage_tamper, test_embedded, test_mobile, test_print, test_sources_page, test_safety, test_small_fixes, test_newspaper, test_desktop_type, test_frost_alert, test_pressed_states, test_new_plants, test_planting_verbs, test_guide_ending, test_readability, test_harvest_labels_and_bulbs, test_open_now_group, test_keyboard_path, test_round6_fixes, test_phone_first_screen, test_round7_fixes, test_now_next_status, test_round8_fixes, test_returning_reader, test_newsletter_link, test_steady_load, test_keyboard_sr, test_touch, test_links_and_address, test_forms, test_locale, test_typography, test_phone_chart_and_status, test_wording_table, test_ask_send, test_guide_picture_and_timeline, test_motion, test_frost_rime, test_link_previews, test_short_list_count, test_guide_dialog_fixes, test_spring_frost_clarity, test_phone_chip_and_picture, test_smaller_items_v163, test_rail_tip, test_embed_guide_in_view, test_one_status_language, test_small_misfires_v167, test_frost_cover_help, test_hard_freeze_and_cards, test_keyboard_paths_v170, test_freeze_later_and_marks_v171, test_text_and_links_v172, test_later_freeze_alert_v173, test_warnings_v176, test_warnings_v178, test_quick_wins_v179, test_launch_state_v180, test_planning_season_v181, test_wordpress_block, test_embed_after_guide_v182]
+         test_storage_tamper, test_embedded, test_mobile, test_print, test_sources_page, test_safety, test_small_fixes, test_newspaper, test_desktop_type, test_frost_alert, test_pressed_states, test_new_plants, test_planting_verbs, test_guide_ending, test_readability, test_harvest_labels_and_bulbs, test_open_now_group, test_keyboard_path, test_round6_fixes, test_phone_first_screen, test_round7_fixes, test_now_next_status, test_round8_fixes, test_returning_reader, test_newsletter_link, test_steady_load, test_keyboard_sr, test_touch, test_links_and_address, test_forms, test_locale, test_typography, test_phone_chart_and_status, test_wording_table, test_ask_send, test_guide_picture_and_timeline, test_motion, test_frost_rime, test_link_previews, test_short_list_count, test_guide_dialog_fixes, test_spring_frost_clarity, test_phone_chip_and_picture, test_smaller_items_v163, test_rail_tip, test_embed_guide_in_view, test_one_status_language, test_small_misfires_v167, test_frost_cover_help, test_hard_freeze_and_cards, test_keyboard_paths_v170, test_freeze_later_and_marks_v171, test_text_and_links_v172, test_later_freeze_alert_v173, test_warnings_v176, test_warnings_v178, test_quick_wins_v179, test_launch_state_v180, test_planning_season_v181, test_wordpress_block, test_embed_after_guide_v182, test_garden_all_year_v183]
 
 
 def main():

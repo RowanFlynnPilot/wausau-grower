@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- The Wausau Grower v1.82 — a reader tool for Wausau Pilot & Review -->
+<!-- The Wausau Grower v1.83 — a reader tool for Wausau Pilot & Review -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -654,7 +654,7 @@
   @media (hover: hover) and (pointer: fine) { .rel-chip:hover { border-color: var(--accent); color: var(--accent); } }
   .print-note { display: none; }
   .fcount { font-size: 12.5px; color: var(--ink-muted); white-space: nowrap; }
-  /* v1.79: My plants travels as a link (an article's frame keeps its own storage, apart from every other page) */
+  /* v1.79: My garden travels as a link (an article's frame keeps its own storage, apart from every other page) */
   .share-list { font-size: 13px; white-space: nowrap; }
   .shared-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--ink-1);
     font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
@@ -1380,7 +1380,7 @@
   .cal-grid.draw-in .cal-row .today-line { animation: today-drop 200ms var(--ease-out) backwards; transform-origin: 50% 0; }
   .cal-grid.draw-in .axis-marks .am.today { animation: tag-fade 240ms var(--ease-out) backwards; animation-delay: var(--today-at, 0ms); }
   @media print { .cal-grid .cal-row .cal-bar { clip-path: none !important; animation: none !important; } .cal-grid .cal-row .today-line { transform: none !important; } }
-  /* a star just set sends up a sprout (sproutFrom); the My plants count rolls to its new number */
+  /* a star just set sends up a sprout (sproutFrom); the My garden count rolls to its new number */
   .sprout-pop { position: absolute; z-index: 45; width: 16px; height: 16px; margin-top: -6px; color: var(--t-harvest); pointer-events: none; }
   .sprout-pop .ico { display: block; width: 16px; height: 16px; }
   .fbtn .fc { display: inline-block; }
@@ -1451,7 +1451,29 @@
     background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--ink-1); border-radius: 0 0 12px 12px;
     padding: 18px 20px; margin: 10px 0 20px; }
   .plan[hidden] { display: none; }
-  .plan-head { grid-column: 1 / -1; }
+  .plan-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 24px; }
+  .plan-title { min-width: 0; flex: 1 1 320px; }
+  .plan-grow { flex: none; margin-top: 2px; }
+  /* v1.83: from March the board steps back to one line about the reader's garden; the tiles are a tap away */
+  .plan.strip { display: block; padding: 12px 16px; margin-bottom: 16px; }
+  .plan.strip .plan-sub, .plan.strip .plan-pick, .plan.strip .plan-grow { display: none; }
+  .plan.strip.open .plan-pick, .plan.strip.open .plan-grow { display: revert; }
+  .plan.strip.open .plan-pick { margin: 12px 0 4px; }
+  .plan.strip h3 { font-size: 17px; }
+  .plan.strip .plan-mine { border: none; padding: 0; }
+  .plan.strip .plan-mine h4 { display: none; }
+  .plan.strip .pm-lead { margin-top: 2px; }
+  .pm-alt { color: var(--ink-muted); white-space: nowrap; }
+  .legend:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .task-list.harvest + .task-list.windows, .task-list.windows + .task-list.harvest { margin-top: 20px; }
+  .pm-keep { margin-top: 14px; border-top: 1px solid var(--grid); padding-top: 10px; }
+  .pm-keep summary { font-family: var(--font-head); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+  .pm-keep summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pm-keep ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+  .pm-keep li { display: grid; gap: 4px; justify-items: start; }
+  .pm-keep li span { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .pm-keep .mbtn { text-decoration: none; display: inline-flex; align-items: center; }
+  @media screen and (pointer: coarse) { .pm-keep .mbtn { min-height: 44px; } .pm-keep summary { padding: 10px 0; } }
   .plan h3 { font-family: var(--font-head); font-weight: 700; font-size: 22px; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.15; text-wrap: balance; }
   .plan h3:focus { outline: none; }
   .plan-sub { font-family: var(--font-serif); font-size: 15.5px; line-height: 1.5; color: var(--ink-2); margin-top: 4px; max-width: 64ch; }
@@ -1654,8 +1676,9 @@
     <div class="print-title" id="print-title"></div>
     <div class="print-note" id="print-note"></div>
     <section class="plan" id="plan" aria-labelledby="plan-h" hidden>
-      <div class="plan-head"><h3 id="plan-h"></h3>
-        <p class="plan-sub">Pick what you’ll grow. Your picks become your own calendar, with a reminder when each window opens.</p></div>
+      <div class="plan-head"><div class="plan-title"><h3 id="plan-h"></h3>
+        <p class="plan-sub">Pick what you’ll grow. Your picks become your own calendar, with dates you can put in your phone.</p></div>
+        <span class="seg plan-grow" id="plan-grow" role="group" aria-label="How you start your plants"><button type="button" class="fbtn" data-grow="buy">I buy plants</button><button type="button" class="fbtn" data-grow="seed">I start from seed</button></span></div>
       <div class="plan-pick"><div class="plan-tiles" id="plan-tiles" role="group" aria-labelledby="plan-h"></div>
         <p class="plan-more"><a class="linkish" href="#guides" tabindex="0" data-plan-act="browse"><span>Browse all <span id="plan-n">84</span> plants&nbsp;<span aria-hidden="true">→</span></span></a></p></div>
       <div class="plan-mine" id="plan-mine"></div>
@@ -1669,11 +1692,11 @@
         <button class="fbtn" data-cat="veg">Vegetables</button>
         <button class="fbtn" data-cat="flower">Flowers</button>
         <button class="fbtn" data-cat="herb">Herbs</button>
-        <button class="fbtn" data-cat="fav"><span aria-hidden="true">★</span> My plants</button>
+        <button class="fbtn" data-cat="fav"><span aria-hidden="true">★</span> My garden</button>
       </div>
       <div class="cal-tools">
         <span class="seg" role="group" aria-label="Calendar view"><button class="fbtn on" data-view="chart">Chart</button><button class="fbtn" data-view="list">List</button></span>
-        <span class="cal-acts"><button class="fbtn" id="ics-btn" title="Download a calendar file (.ics) of your starred plants’ planting windows, each set to alert you a few days ahead, for Google, Apple, or Outlook Calendar"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3.5" width="12" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 7.2h12M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Reminders</button>
+        <span class="cal-acts"><button class="fbtn" id="ics-btn" title="Download a calendar file (.ics) of your garden’s planting windows, each set to alert you a few days ahead, for Google, Apple, or Outlook Calendar"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3.5" width="12" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 7.2h12M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Reminders</button>
         <button class="fbtn" id="print-btn" title="Print the calendar for the fridge: a category fits one page, the full list takes two">Print</button></span>
       </div>
     </div>
@@ -1696,7 +1719,7 @@
 
   <section id="panel-guides" class="panel" role="tabpanel" aria-labelledby="tab-guides">
     <h2>Plant Guides</h2>
-    <p class="sub"><span class="t-long">The guides cover <span id="plant-count">84</span> flowers, vegetables, and herbs that earn their keep in zone 4b/5a. Open any card for the full growing guide, and star the plants you grow — your list is remembered on this device.</span><span class="t-short">Choose any card for its full growing guide.</span></p>
+    <p class="sub"><span class="t-long">The guides cover <span id="plant-count">84</span> flowers, vegetables, and herbs that earn their keep in zone 4b/5a. Open any card for the full growing guide, and use the ☆ to add the plants you grow to your garden — it’s remembered on this device.</span><span class="t-short">Choose any card for its full growing guide.</span></p>
     <p class="sub credit-line">Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association.</p>
     <div class="filter-row" id="guide-filters">
       <div class="chips" role="group" aria-label="Plants to show">
@@ -1705,7 +1728,7 @@
         <button class="fbtn" data-cat="veg">Vegetables</button>
         <button class="fbtn" data-cat="flower">Flowers</button>
         <button class="fbtn" data-cat="herb">Herbs</button>
-        <button class="fbtn" data-cat="fav"><span aria-hidden="true">★</span> My plants</button>
+        <button class="fbtn" data-cat="fav"><span aria-hidden="true">★</span> My garden</button>
       </div>
       <input class="search" id="guide-search" type="search" name="q" autocomplete="off" enterkeyhint="search" placeholder="Search plants, tips… (try “pickle”)" aria-label="Search plants">
       <span class="fcount" id="guide-count" aria-live="polite"></span>
@@ -1774,7 +1797,7 @@
   <div class="foot-actions">
     <button class="mbtn" data-act="bookmark"><span aria-hidden="true">☆</span>&nbsp;Bookmark</button>
     <button class="mbtn" data-act="share">Share</button>
-    <button class="mbtn" data-act="ics" title="Download a calendar file (.ics) of your starred plants’ planting windows, each set to alert you a few days ahead, for Google, Apple, or Outlook Calendar"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3.5" width="12" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 7.2h12M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Reminders</button>
+    <button class="mbtn" data-act="ics" title="Download a calendar file (.ics) of your garden’s planting windows, each set to alert you a few days ahead, for Google, Apple, or Outlook Calendar"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3.5" width="12" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 7.2h12M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Reminders</button>
     <button class="mbtn" data-act="print" title="Print the planting calendar for the fridge">Print calendar</button>
   </div>
   <div class="foot-brand">
@@ -1784,7 +1807,7 @@
       <div class="fb-tag">Where Locals Look First For News · <a href="https://wausaupilotandreview.com" target="_blank" rel="noopener">wausaupilotandreview.com</a></div>
     </div>
   </div>
-  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.82</span>
+  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.83</span>
 </footer>
 
 <div id="tip"></div>
@@ -3470,7 +3493,7 @@ let favCountShown = 0;
 function updateFavCounts() {
   favCountShown = FAVS.size;
   document.querySelectorAll('.fbtn[data-cat="fav"]').forEach(b => {
-    b.innerHTML = '<span aria-hidden="true">★</span> My plants' + (FAVS.size ? ` <span class="fc">(${FAVS.size})</span>` : '');
+    b.innerHTML = '<span aria-hidden="true">★</span> My garden' + (FAVS.size ? ` <span class="fc">(${FAVS.size})</span>` : '');
   });
   const open = PLANTS.filter(p => openBarsFor(p).length).length;
   document.querySelectorAll('.fbtn[data-cat="now"]').forEach(b => { b.innerHTML = `${SPROUT}Open now (${open})`; b.hidden = !open; });
@@ -3506,14 +3529,14 @@ function sproutFrom(el) {
 function starTick(e) {
   if (e && e.isTrusted && !EMBEDDED && navigator.vibrate && matchMedia('(pointer: coarse)').matches) { try { navigator.vibrate(8); } catch (x) {} }
 }
-// phones and embeds lead with Now & next; once anything is starred, "My plants" sits right beside it
+// phones and embeds lead with Now & next; once anything is starred, "My garden" sits right beside it
 function placeFavChip() {
   if (!document.body.classList.contains('short-start')) return;
   const strip = document.querySelector('#cal-filters .chips'), fav = strip.querySelector('[data-cat="fav"]');
   if (FAVS.size) strip.querySelector('[data-cat="short"]').after(fav);
   else strip.querySelector('[data-cat="herb"]').after(fav);
 }
-// a list someone shared (?plants=tomato,garlic), shown until the reader adds it to My plants or picks another view
+// a list someone shared (?plants=tomato,garlic), shown until the reader adds it to My garden or picks another view
 let SHARED = new Set();
 function catMatch(p, cat) {
   return cat === 'all' ? true : cat === 'fav' ? FAVS.has(p.id) : cat === 'shared' ? SHARED.has(p.id) : cat === 'now' ? openBarsFor(p).length > 0 : p.cat === cat;
@@ -3687,7 +3710,8 @@ function statusSpan(p) {
       ? `<span class="sr-only">, open now, but </span>wait: ${waitFor()}`
       : `<span class="sr-only">, open now: </span>${verb(o.b)} <span class="dd">through ${o.daysLeft ? fmt(o.b.e) : 'today'}</span>`}</span>`;
   }
-  const st = nextStep(p);
+  const { live, st } = statusParts(p);
+  if (live) return `<span class="cal-due" data-due="${p.id}" style="color:${BAR_TYPES.h.text}"><span class="sr-only">, </span>${live.label} <span class="dd">${live.dates}</span></span>`;
   return st ? `<span class="cal-due" data-due="${p.id}" style="color:${BAR_TYPES[st.b.t].text}"><span class="sr-only">, next window: </span>${verb(st.b)} <span class="dd">from ${fmt(st.b.s)}${st.nextYear ? ' next year' : ''}</span></span>` : '';
 }
 // a row's screen-reader description: rows with a status line skip the status; the rest lead with it, marked
@@ -3701,7 +3725,15 @@ function refreshStatus() {
   document.querySelectorAll('#cal-grid .cal-due[data-due]').forEach(el => { el.outerHTML = statusSpan(PLANT_BY_ID[el.dataset.due]); });
   document.querySelectorAll('#cal-grid .sr-only[data-sum]').forEach(el => { const p = PLANT_BY_ID[el.dataset.sum]; el.textContent = `${rowStatus(p)} ${rowSummary(p)}`; });
 }
+// On a phone the color key scrolls sideways; a region that scrolls has to be reachable by keyboard (v1.83).
+function legendScroll() {
+  const lg = document.querySelector('.cal-wrap .legend');
+  if (!lg) return;
+  if (lg.scrollWidth > lg.clientWidth + 1) lg.tabIndex = 0; else lg.removeAttribute('tabindex');
+}
+window.addEventListener('resize', legendScroll);
 function renderCalendar() {
+  requestAnimationFrame(legendScroll);
   const grid = document.getElementById('cal-grid');
   grid.classList.remove('draw-wait', 'draw-in');
   document.getElementById('legend-today').style.display = todayPct() === null ? 'none' : '';
@@ -3724,9 +3756,9 @@ function renderCalendar() {
   // after a reader's own change, say what the calendar now shows
   if (calAnnounce) {
     calAnnounce = false;
-    const n = plants.length, what = !n ? (calCat === 'now' ? 'Nothing is open for planting right now.' : 'No plants starred yet.')
+    const n = plants.length, what = !n ? (calCat === 'now' ? 'Nothing is open for planting right now.' : 'Nothing in your garden yet.')
       : `Showing ${calCat === 'all' ? `all ${n} plants` : CAT_PLURAL[calCat] ? `${n} ${CAT_PLURAL[calCat].toLowerCase()}`
-        : calCat === 'fav' ? `your ${plural(n, 'starred plant')}` : calCat === 'now' ? `${plural(n, 'plant')} open for planting now`
+        : calCat === 'fav' ? `the ${plural(n, 'plant')} in your garden` : calCat === 'now' ? `${plural(n, 'plant')} open for planting now`
         : `${plural(n, 'plant')} to plant now and next`}${view === 'list' ? ', as a list' : ''}.`;
     document.getElementById('cal-live').textContent = what;
   }
@@ -3734,10 +3766,10 @@ function renderCalendar() {
     document.getElementById('cal-head').hidden = true;
     grid.innerHTML = calCat === 'now'
       ? '<div class="empty">Nothing is open for planting right now — This Week shows what opens next.</div>'
-      : '<div class="empty">No plants starred yet. Use the ☆ on any card in Plant Guides: <b>My plants</b> then shows just those, and <b>Reminders</b> adds their planting windows to your calendar app.</div>';
+      : '<div class="empty">Nothing in your garden yet. Use the ☆ on any card in Plant Guides: <b>My garden</b> then shows just those plants, and <b>Reminders</b> adds their planting windows to your calendar app.</div>';
     return;
   }
-  const star = p => FAVS.has(p.id) ? '<span class="cal-star" aria-hidden="true">★ </span><span class="sr-only">Starred: </span>' : '';
+  const star = p => FAVS.has(p.id) ? '<span class="cal-star" aria-hidden="true">★ </span><span class="sr-only">In your garden: </span>' : '';
   // Mixed lists are grouped by category, each group with its own month axis so a long
   // chart stays readable; long lists print flowers on a fresh page (see print CSS).
   // Now & next is one list in its own order; everything else is grouped by category
@@ -3752,7 +3784,7 @@ function renderCalendar() {
   // now · 4 soon", "4 opening soon", or off-season "First 6 to open next spring"; ", plus starred" when the reader has
   // stars. Each part keeps together, so a narrow screen wraps only at the dot.
   let capped = null, counts = null;
-  const stars = isShort && FAVS.size ? ', plus your starred plants' : '';
+  const stars = isShort && FAVS.size ? ', plus your garden' : '';
   if (isShort && todayPct() !== null) {
     const now = new Date(), t = dayIndex(now.getMonth() + 1, now.getDate());
     const opensSoon = p => p.bars.some(b => b.t !== 'h' && dayIndex(b.s[0], b.s[1]) > t && dayIndex(b.s[0], b.s[1]) - t <= 30);
@@ -3765,19 +3797,19 @@ function renderCalendar() {
   if (counts) {
     const { openIn, openAll, soonIn } = counts;
     shortText = [openIn ? `<b>${openIn < openAll ? `${openIn} of ${openAll}` : openIn}</b> open now` : '',
-      soonIn ? (openIn ? `${soonIn} soon` : `<b>${soonIn}</b> opening soon`) : ''].filter(Boolean).map(nw).join(' · ') || 'your starred plants';
+      soonIn ? (openIn ? `${soonIn} soon` : `<b>${soonIn}</b> opening soon`) : ''].filter(Boolean).map(nw).join(' · ') || 'your garden';
     const soonLong = soonIn ? `${plural(soonIn, 'plant')} that open${soonIn === 1 ? 's' : ''} in the next 30 days` : '';
     longText = openIn ? `Showing ${openIn < openAll ? `<b>${openIn} of the ${openAll}</b> plants open now, the soonest to close${soonLong ? ',' : ''}` : `the <b>${plural(openIn, 'plant')}</b> open now`}${soonLong ? ` and ${soonLong}` : ''}`
-      : soonLong ? `Showing <b>${soonLong}</b>` : 'Showing your starred plants';
+      : soonLong ? `Showing <b>${soonLong}</b>` : 'Showing your garden';
   } else if (isShort) {
     shortText = `First <b>${plants.length - (FAVS.size ? plants.filter(p => FAVS.has(p.id)).length : 0)}</b> to open ${nw(springWord())}`;
     longText = `Showing the first plants to open ${springWord()}`;
   }
-  if (stars && shortText !== 'your starred plants') { shortText += ', plus starred'; longText += stars; }
+  if (stars && shortText !== 'your garden') { shortText += ', plus yours'; longText += stars; }
   const shown = isShort ? shortText
     : `<b>${plants.length}</b> ${calCat === 'all' ? (plants.length === 1 ? 'plant' : 'plants')
       : CAT_PLURAL[calCat] ? (plants.length === 1 ? CAT_LABEL[calCat] : CAT_PLURAL[calCat]).toLowerCase()
-      : calCat === 'now' ? 'open now' : 'starred'}`;
+      : calCat === 'now' ? 'open now' : 'in your garden'}`;
   // phones: the count leads the calendar card's first line, beside Chart/List and above the color key
   document.getElementById('cal-count').innerHTML = shown;
   document.getElementById('cal-head').hidden = false;
@@ -4197,7 +4229,7 @@ function cardHTML(p) {
   const on = FAVS.has(p.id), step = cardWhen(p);
   return `
   <div class="pcard" data-open="${p.id}">
-    <button class="star${on ? ' on' : ''}" data-fav="${p.id}" title="Save to My plants (${PERSIST_NOTE})" aria-label="Save ${p.name} to My plants" aria-pressed="${on}">${on ? '★' : '☆'}</button>
+    <button class="star${on ? ' on' : ''}" data-fav="${p.id}" title="Add to My garden (${PERSIST_NOTE})" aria-label="Add ${p.name} to My garden" aria-pressed="${on}">${on ? '★' : '☆'}</button>
     <div class="art">${artSVG(p)}${chip}</div>
     <div class="pbody">
       <div class="cat ${p.cat}">${CAT_LABEL[p.cat]}</div>
@@ -4257,13 +4289,13 @@ function filterGuides(urlWait = 0) {
       ? `Spring bulbs like tulips and daffodils aren’t in the guides yet.${n ? '' : ' For fall planting, try “garlic” or “peony” — or <button class="linkish" id="clear-search">clear the search</button>.'}`
       : guideQ
       ? `No plants match “${escq(guideQ)}”. Try “frost”, “shade”, or “pickle” — or <button class="linkish" id="clear-search">clear the search</button>.`
-      : guideCat === 'fav' ? 'No plants starred yet — use the ☆ on any card to build your list.'
+      : guideCat === 'fav' ? 'Nothing in your garden yet — use the ☆ on any card to add a plant.'
       : 'Nothing is open for planting right now — This Week shows what opens next.'}`;
   // the guides are two Tab stops a card (its star and its name): past eight cards, a way past them, as the calendar has
   const skip = document.getElementById('guide-skip');
   skip.hidden = n <= 8;
   skip.textContent = `Skip past the guides (${n} plants)`;
-  // My plants can be sent as a link; a shared list says what it is and offers to keep it
+  // My garden can be sent as a link; a shared list says what it is and offers to keep it
   document.getElementById('share-list-btn').hidden = !(guideCat === 'fav' && FAVS.size);
   const note = document.getElementById('shared-note');
   note.hidden = guideCat !== 'shared';
@@ -4271,8 +4303,8 @@ function filterGuides(urlWait = 0) {
     const list = PLANTS.filter(x => SHARED.has(x.id)), fresh = list.filter(x => !FAVS.has(x.id)).length;
     const names = list.slice(0, 3).map(x => x.name), more = list.length - names.length;
     note.innerHTML = `A shared list of ${plural(list.length, 'plant')}: ${listJoin(more ? [...names, `${more} more`] : names)}. `
-      + (fresh ? `<button type="button" class="linkish" data-shared="add">Add ${fresh === list.length ? (list.length === 1 ? 'it' : 'them') : `the ${fresh} new`} to ★ My plants</button> · `
-        : 'All of them are already in ★ My plants. ')
+      + (fresh ? `<button type="button" class="linkish" data-shared="add">Add ${fresh === list.length ? (list.length === 1 ? 'it' : 'them') : `the ${fresh} new`} to ★ My garden</button> · `
+        : 'All of them are already in ★ My garden. ')
       + '<button type="button" class="linkish" data-shared="all">Show all plants</button>';
   }
   document.getElementById('guide-count').textContent =
@@ -4303,8 +4335,8 @@ document.getElementById('guide-cards').addEventListener('click', (e) => {
     const ns = document.querySelector(`#guide-cards .pcard:not([hidden]) .star[data-fav="${id}"]`) || document.querySelector('#guide-filters .fbtn.on');
     if (ns) ns.focus({ preventScroll: true });
     if (adding && FAVS.size === 1) toast(store.available
-      ? 'Saved to ★ My plants — your list is remembered on this device, so bookmark this page and it will be here next time.'
-      : 'Saved to ★ My plants for this visit. This browser is blocking storage, so the list will reset when you leave.', 4200, ns);
+      ? 'Added to ★ My garden — it’s remembered on this device, so bookmark this page and it will be here next time.'
+      : 'Added to ★ My garden for this visit. This browser is blocking storage, so it will reset when you leave.', 4200, ns);
     return;
   }
   const c = e.target.closest('.pcard');
@@ -4408,7 +4440,7 @@ function showPanel(id, updateHash = true, reveal = false) {
   if (changed) track('tab_view', { panel: id });
   if (id === 'guides' && FAVS.size === 0 && !store.get('hint-star', false)) {
     store.set('hint-star', true);
-    toast('Tip: the ☆ on any card saves the plant to My plants, your own calendar — the list is remembered on this device.', 6000,
+    toast('Tip: the ☆ on any card adds the plant to My garden, your own calendar — it’s remembered on this device.', 6000,
       document.getElementById('tab-guides'));
   }
 }
@@ -4745,7 +4777,7 @@ function openModal(id, updateHash = true, opener = null) {
       + `<div class="pz-foot">${p.poison.symptoms ? `<details class="pz-sym"><summary>Symptoms</summary><p>${p.poison.symptoms}</p></details>` : ''}<a href="sources.html#safety" target="_blank" rel="noopener">About these warnings</a></div></div>` : ''}
     ${p.warn ? `<div class="warnbox" role="note"><b>${HAZARD}${p.warnTag || 'Safety'}:</b> ${p.warn} <a href="sources.html#safety" target="_blank" rel="noopener">About these warnings</a></div>` : ''}
     ${mini}
-    <div class="m-acts"><button class="mstar${saved ? ' on' : ''}" id="modal-star" aria-pressed="${saved}">${saved ? '<span aria-hidden="true">★</span> Saved to My plants' : '<span aria-hidden="true">☆</span> Save to My plants'}</button><button class="mstar mshare" id="modal-share">Share this guide</button></div>
+    <div class="m-acts"><button class="mstar${saved ? ' on' : ''}" id="modal-star" aria-pressed="${saved}">${saved ? '<span aria-hidden="true">★</span> In My garden' : '<span aria-hidden="true">☆</span> Add to My garden'}</button><button class="mstar mshare" id="modal-share">Share this guide</button></div>
     <p>${p.desc}</p>
     <div class="spec-grid">
       <div class="spec"><div class="k">Sun</div><div class="v">${p.sun}</div></div>
@@ -4783,7 +4815,7 @@ function openModal(id, updateHash = true, opener = null) {
     const btn = e.currentTarget, adding = toggleFav(id);
     btn.classList.toggle('on', adding);
     btn.setAttribute('aria-pressed', adding);
-    btn.innerHTML = adding ? '<span aria-hidden="true">★</span> Saved to My plants' : '<span aria-hidden="true">☆</span> Save to My plants';
+    btn.innerHTML = adding ? '<span aria-hidden="true">★</span> In My garden' : '<span aria-hidden="true">☆</span> Add to My garden';
     if (adding) { sproutFrom(btn.querySelector('span')); starTick(e); }
     refreshCard(id);
     renderCalendar();
@@ -4887,7 +4919,7 @@ document.getElementById('guide-filters').addEventListener('click', (e) => {
 const listUrl = () => { const u = new URL(ownUrl()); u.searchParams.set('plants', PLANTS.filter(x => FAVS.has(x.id)).map(x => x.id).join(',')); u.hash = 'guides'; return u.href.replace(/%2C/gi, ','); };
 function shareMyList(anchor) {
   const names = PLANTS.filter(x => FAVS.has(x.id)).map(x => x.name);
-  shareLink({ title: 'My plants — The Wausau Grower', text: `My garden list: ${listJoin(names.length > 6 ? [...names.slice(0, 6), `${names.length - 6} more`] : names)}.`, url: listUrl() },
+  shareLink({ title: 'My garden — The Wausau Grower', text: `My garden list: ${listJoin(names.length > 6 ? [...names.slice(0, 6), `${names.length - 6} more`] : names)}.`, url: listUrl() },
     anchor, 'list');
 }
 document.getElementById('share-list-btn').addEventListener('click', e => shareMyList(e.currentTarget));
@@ -4902,7 +4934,7 @@ document.getElementById('shared-note').addEventListener('click', (e) => {
     track('list_saved', { plants: n });
     show('fav');
     renderGuides(); renderCalendar(); renderWindows();
-    toast(`Added ${plural(n, 'plant')} to ★ My plants${store.available ? ', remembered on this device' : ''}.`, 4200, document.querySelector('#guide-filters .fbtn.on'));
+    toast(`Added ${plural(n, 'plant')} to ★ My garden${store.available ? ', remembered on this device' : ''}.`, 4200, document.querySelector('#guide-filters .fbtn.on'));
   } else { show('all'); filterGuides(); }
   const on = document.querySelector('#guide-filters .fbtn.on');
   if (on) on.focus({ preventScroll: true });
@@ -4916,24 +4948,70 @@ const PLAN_PICKS = [['tomato', 'Tomatoes'], ['pepper', 'Peppers'], ['cucumber', 
 const planSeason = (now = new Date()) => { const m = now.getMonth() + 1; return m >= 11 || m <= 2; };
 // the season being planned: next year's in November and December, this year's after New Year
 const planYear = (now = new Date()) => now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0);
-// a plant's first date of that season: its earliest window that isn't a harvest (garlic's is in October)
+// Most readers buy their tomatoes as plants in May; some start them from seed in April. The board asks which, and the
+// reader's first dates, the road to spring, the reminders and the printed page follow the answer (v1.83). Both dates
+// were always in the data: this only chooses which one leads.
+let growMode = store.getText('grow') === 'seed' ? 'seed' : 'buy';
+// the windows a reader acts on: every planting step, minus the indoor start when they buy that plant instead
+const myBars = p => { const all = p.bars.filter(b => b.t !== 'h'), out = all.filter(b => b.t !== 'i'); return growMode === 'buy' && out.length ? out : all; };
+// a plant's first date of that season: its earliest such window (garlic's is in October)
 function firstStep(p, now = new Date()) {
-  const b = p.bars.filter(x => x.t !== 'h').sort((a, c) => dayIndex(a.s[0], a.s[1]) - dayIndex(c.s[0], c.s[1]))[0];
-  return b ? { p, b, at: new Date(planYear(now), b.s[0] - 1, b.s[1]) } : null;
+  const byStart = (x, y) => dayIndex(x.s[0], x.s[1]) - dayIndex(y.s[0], y.s[1]);
+  const b = myBars(p).slice().sort(byStart)[0];
+  if (!b) return null;
+  // for a plant they buy, the seed-starting date is still worth a mention
+  const alt = growMode === 'buy' ? p.bars.filter(x => x.t === 'i').sort(byStart)[0] : null;
+  return { p, b, alt, at: new Date(planYear(now), b.s[0] - 1, b.s[1]) };
 }
+const stepLine = w => `${escq(w.p.name)}: <span class="pm-s">${stepName(w.p, w.b)}</span>` + (w.alt ? ` <span class="pm-alt">(or ${stepName(w.p, w.alt)} ${fmt(w.alt.s)})</span>` : '');
 const myFirstSteps = now => PLANTS.filter(p => FAVS.has(p.id)).map(p => firstStep(p, now)).filter(Boolean).sort((a, b) => a.at - b.at);
+// in season, what the reader's garden needs next: a window open today, else the next one to open this year
+function myNext(now = new Date()) {
+  const m = now.getMonth() + 1;
+  if (m < CAL_START || m > CAL_END) return null;
+  const t = dayIndex(m, now.getDate()), open = [], next = [];
+  PLANTS.filter(p => FAVS.has(p.id)).forEach(p => myBars(p).forEach(b => {
+    const s0 = dayIndex(b.s[0], b.s[1]), e0 = dayIndex(b.e[0], b.e[1]);
+    if (t >= s0 && t <= e0) open.push({ p, b, left: e0 - t }); else if (s0 > t) next.push({ p, b, s0 });
+  }));
+  open.sort((x, y) => x.left - y.left); next.sort((x, y) => x.s0 - y.s0);
+  return { open, next };
+}
 // "Print my calendar" inside an article opens the tool's own page with the list in the address: a frame can't print itself
 const planPrintUrl = () => { const u = new URL(ownUrl()); u.search = ''; u.searchParams.set('plants', PLANTS.filter(x => FAVS.has(x.id)).map(x => x.id).join(','));
   u.searchParams.set('print', 'plan'); u.hash = 'calendar'; return u.href.replace(/%2C/gi, ','); };
 let planPrintOpen = false;
+function keepPlanHTML(now, yr) {
+  const print = EMBEDDED
+    ? `<a class="mbtn" href="${escq(planPrintUrl())}" target="_blank" rel="noopener" data-plan-act="printlink">Print my ${yr} calendar</a>`
+    : `<button type="button" class="mbtn" data-plan-act="print" aria-expanded="${planPrintOpen}" aria-controls="plan-print">Print my ${yr} calendar</button>`;
+  return `<div class="pm-acts"><button type="button" class="mbtn pm-main" data-plan-act="cal">See my calendar</button>${print}${
+      planSeason(now) ? '' : `<button type="button" class="mbtn" data-plan-act="edit" aria-expanded="${planOpen}" aria-controls="plan-tiles">${planOpen ? 'Done' : 'Add or change plants'}</button>`}</div>
+    <form class="pm-print" id="plan-print"${planPrintOpen ? '' : ' hidden'}><label for="plan-name">Name for the top of the page (optional)</label>
+      <span class="pm-row"><input id="plan-name" type="text" maxlength="40" autocomplete="off" placeholder="The Kowalski garden" value="${escq(store.getText('garden'))}"><button type="submit" class="mbtn pm-main">Print</button></span></form>
+    <details class="pm-keep" id="plan-keep"${planKeepOpen ? ' open' : ''}><summary>Keep your plan</summary>
+      <ul role="list">
+        <li><button type="button" class="mbtn" data-plan-act="share">Send it to myself</button><span>A link that brings these picks back on any phone or computer.</span></li>
+        <li><button type="button" class="mbtn" data-plan-act="ics">Add the dates to my calendar</button><span>Downloads a calendar file. Open it to add each date to Google, Apple, or Outlook Calendar, with an alert a few days ahead.</span></li>
+        ${CONFIG.newsletterUrl ? `<li><a class="mbtn" href="${escq(CONFIG.newsletterUrl)}" target="_blank" rel="noopener" data-plan-act="news">Get <span translate="no">WPR</span>’s free newsletter</a><span>Wausau news and weather advisories in your inbox.</span></li>` : ''}
+      </ul>
+      <p class="pm-saved">${store.available ? 'Saved in this browser. Send it to yourself so it can’t get lost.' : 'This browser is blocking storage, so your picks last for this visit. Send the plan to yourself to keep it.'}</p></details>`;
+}
+// The board in planning season (November–February); from March, with plants picked, one line about the reader's
+// garden above the calendar, its tiles a tap away. One name for the list all year: "Your 2027 garden".
+let planOpen = false, planKeepOpen = null;
 function renderPlan() {
   const el = document.getElementById('plan'), now = new Date();
   if (!el) return;
-  el.hidden = !planSeason(now);
+  const season = planSeason(now), yr = planYear(now);
+  el.hidden = !season && !FAVS.size;
   if (el.hidden) return;
-  const yr = planYear(now);
-  document.getElementById('plan-h').textContent = `Plan your ${yr} garden`;
+  el.classList.toggle('strip', !season);
+  el.classList.toggle('open', !season && planOpen);
+  if (planKeepOpen === null) planKeepOpen = season;
+  document.getElementById('plan-h').textContent = season ? `Plan your ${yr} garden` : `Your ${yr} garden`;
   document.getElementById('plan-n').textContent = PLANTS.length;
+  document.querySelectorAll('#plan-grow .fbtn').forEach(b => { const on = b.dataset.grow === growMode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   const tiles = document.getElementById('plan-tiles');
   if (!tiles.children.length) tiles.innerHTML = PLAN_PICKS.map(([id, label]) => PLANT_BY_ID[id]
     ? `<button type="button" class="plan-tile" data-plan-id="${id}" aria-pressed="false">${artSVG(PLANT_BY_ID[id])}<span class="pt-name">${label}</span><span class="pt-mark" aria-hidden="true"></span></button>` : '').join('');
@@ -4943,25 +5021,30 @@ function renderPlan() {
     box.innerHTML = `<h4>Your ${yr} garden</h4><p class="pm-empty">Nothing picked yet. Tap a plant and its first date lands here.</p>`;
     return;
   }
+  if (!season) {
+    // in season: what the garden needs next, in one line
+    const nx = myNext(now), o = nx && nx.open[0], n = nx && nx.next[0];
+    const t = dayIndex(now.getMonth() + 1, now.getDate());
+    const nextUp = n ? `<b>Next:</b> ${fmt(n.b.s)}, ${escq(n.p.name)}: ${stepName(n.p, n.b)}.` : '';
+    // what's open today, and what opens within the month, so a long-open window never hides next week's planting
+    const lead = o ? `<b>Open now:</b> ${escq(o.p.name)}, ${stepName(o.p, o.b)} through ${o.left ? fmt(o.b.e) : 'today'}${nx.open.length > 1 ? `, and ${nx.open.length - 1} more` : ''}.${n && n.s0 - t <= 30 ? ' ' + nextUp : ''}`
+      : nextUp || 'Planting is done for this year.';
+    box.innerHTML = `<h4>Your ${yr} garden</h4><p class="pm-lead"><b>${plural(mine.length, 'plant')}.</b> ${lead}</p>${keepPlanHTML(now, yr)}`;
+    return;
+  }
   const first = mine[0], days = Math.ceil((first.at - now) / DAY_MS);
-  const print = EMBEDDED
-    ? `<a class="mbtn" href="${escq(planPrintUrl())}" target="_blank" rel="noopener" data-plan-act="printlink">Print my ${yr} calendar</a>`
-    : `<button type="button" class="mbtn" data-plan-act="print" aria-expanded="${planPrintOpen}" aria-controls="plan-print">Print my ${yr} calendar</button>`;
   box.innerHTML = `<h4>Your ${yr} garden</h4>
     <p class="pm-lead"><b>${plural(mine.length, 'plant')} picked.</b> Your first date is ${fmt(first.b.s)}${days > 0 ? `, ${plural(days, 'day')} away` : ''}.</p>
-    <ol class="pm-steps" role="list">${mine.slice(0, 5).map(w => `<li><span class="pm-d">${fmt(w.b.s)}</span> <span class="pm-w"><i style="background:${BAR_TYPES[w.b.t].color}"></i>${escq(w.p.name)}: <span class="pm-s">${stepName(w.p, w.b)}</span></span></li>`).join('')}</ol>
+    <ol class="pm-steps" role="list">${mine.slice(0, 5).map(w => `<li><span class="pm-d">${fmt(w.b.s)}</span> <span class="pm-w"><i style="background:${BAR_TYPES[w.b.t].color}"></i>${stepLine(w)}</span></li>`).join('')}</ol>
     ${mine.length > 5 ? `<p class="pm-more">and ${mine.length - 5} more in your calendar</p>` : ''}
-    <div class="pm-acts"><button type="button" class="mbtn pm-main" data-plan-act="cal">See my calendar</button><button type="button" class="mbtn" data-plan-act="ics">Add reminders</button>${print}<button type="button" class="mbtn" data-plan-act="share">Share my list</button></div>
-    <form class="pm-print" id="plan-print"${planPrintOpen ? '' : ' hidden'}><label for="plan-name">Name for the top of the page (optional)</label>
-      <span class="pm-row"><input id="plan-name" type="text" maxlength="40" autocomplete="off" placeholder="The Kowalski garden" value="${escq(store.getText('garden'))}"><button type="submit" class="mbtn pm-main">Print</button></span></form>
-    <p class="pm-saved">${store.available ? 'Your picks are saved on this device.' : 'This browser is blocking storage, so your picks last for this visit.'}</p>`;
+    ${keepPlanHTML(now, yr)}`;
 }
 function printPlan() {
   const now = new Date(), mine = PLANTS.filter(p => FAVS.has(p.id)), name = store.getText('garden').trim();
   if (!mine.length) return;
   document.getElementById('print-title').textContent = `${name || 'My garden'} · ${planYear(now)} planting calendar`;
   document.getElementById('print-dates').innerHTML = mine.map(p =>
-    `<p><b>${escq(p.name)}</b> ${p.bars.map(b => `${barLabel(p, b)} ${fmt(b.s)}–${fmt(b.e)}`).join(' · ')}</p>`).join('');
+    `<p><b>${escq(p.name)}</b> ${[...myBars(p), ...p.bars.filter(b => b.t === 'h')].map(b => `${barLabel(p, b)} ${fmt(b.s)}–${fmt(b.e)}`).join(' · ')}</p>`).join('');
   if (calCat !== 'fav') showCalCat('fav');
   document.body.classList.add('print-plan');
   updatePrintNote();
@@ -4974,7 +5057,7 @@ document.getElementById('plan').addEventListener('click', (e) => {
     const id = tile.dataset.planId, adding = toggleFav(id);   // saveFavs redraws the strip and the road
     if (adding && !lessMotion()) tile.querySelector('.pt-mark').animate([{ transform: 'scale(0.6)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 320, easing: cssVar('--ease-out') });
     refreshCard(id); renderCalendar(); renderWindows();
-    announce(`${PLANT_BY_ID[id].name} ${adding ? 'added to' : 'removed from'} My plants. ${plural(FAVS.size, 'plant')} picked.`);
+    announce(`${PLANT_BY_ID[id].name} ${adding ? 'added to' : 'removed from'} My garden. ${plural(FAVS.size, 'plant')} picked.`);
     return;
   }
   const act = e.target.closest('[data-plan-act]');
@@ -4982,6 +5065,8 @@ document.getElementById('plan').addEventListener('click', (e) => {
   const what = act.dataset.planAct;
   if (what === 'browse') { if (!plainClick(e)) return; e.preventDefault(); showPanel('guides', true, true); }
   else if (what === 'cal') showCalCat('fav');
+  else if (what === 'news') track('newsletter_click', { from: 'plan' });
+  else if (what === 'edit') { planOpen = !planOpen; renderPlan(); document.querySelector('#plan-mine [data-plan-act="edit"]').focus({ preventScroll: true }); }
   else if (what === 'ics') downloadReminders(act);
   else if (what === 'share') shareMyList(act);
   else if (what === 'printlink') track('print_calendar', { filter: 'plan', embedded: true });
@@ -4992,6 +5077,17 @@ document.getElementById('plan').addEventListener('click', (e) => {
   }
 });
 document.getElementById('plan').addEventListener('submit', (e) => { e.preventDefault(); printPlan(); });
+document.getElementById('plan').addEventListener('toggle', (e) => { if (e.target.id === 'plan-keep') planKeepOpen = e.target.open; }, true);
+document.getElementById('plan-grow').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-grow]');
+  if (!b || b.dataset.grow === growMode) return;
+  growMode = b.dataset.grow;
+  store.set('grow', growMode);
+  track('plan_grow', { mode: growMode });
+  renderPlan(); renderRoad(); renderWindows();
+  announce(growMode === 'buy' ? 'Showing the dates for plants you buy.' : 'Showing the dates for starting from seed.');
+  document.querySelector(`#plan-grow [data-grow="${growMode}"]`).focus({ preventScroll: true });
+});
 document.getElementById('plan').addEventListener('input', (e) => { if (e.target.id === 'plan-name') store.set('garden', e.target.value.slice(0, 40)); });
 // "Plan your garden" on This Week and the road's own link lead to the board
 document.addEventListener('click', (e) => {
@@ -5025,9 +5121,11 @@ function renderRoad() {
   const yr = planYear(now), at = (m, d) => new Date(yr, m - 1, d), inDays = d => Math.ceil((d - now) / DAY_MS);
   const stops = [{ at: new Date(yr - 1, FIRST_FROST.m - 1, FIRST_FROST.d), date: `~${fmt([FIRST_FROST.m, FIRST_FROST.d])}`, what: 'First-frost date', cls: 'past' },
     { at: now, date: 'Today', what: fmt([now.getMonth() + 1, now.getDate()]), cls: 'now' }];
-  if (now < at(2, 20)) stops.push({ at: at(2, 20), date: 'Late Feb', what: 'Onion seeds under lights', soft: true });
+  if (growMode === 'seed' && now < at(2, 20)) stops.push({ at: at(2, 20), date: 'Late Feb', what: 'Onion seeds under lights', soft: true });
   const firstIn = PLANTS.flatMap(p => p.bars.filter(b => b.t === 'i')).sort((a, c) => dayIndex(a.s[0], a.s[1]) - dayIndex(c.s[0], c.s[1]))[0];
-  if (firstIn) stops.push({ at: at(firstIn.s[0], firstIn.s[1]), date: fmt(firstIn.s), what: 'Indoor seed-starting begins' });
+  if (growMode === 'seed' && firstIn) stops.push({ at: at(firstIn.s[0], firstIn.s[1]), date: fmt(firstIn.s), what: 'Indoor seed-starting begins' });
+  const firstOut = PLANTS.flatMap(p => p.bars.filter(b => b.t === 's' || b.t === 't')).sort((a, c) => dayIndex(a.s[0], a.s[1]) - dayIndex(c.s[0], c.s[1]))[0];
+  if (growMode === 'buy' && firstOut) stops.push({ at: at(firstOut.s[0], firstOut.s[1]), date: fmt(firstOut.s), what: 'Outdoor planting begins' });
   const mine = myFirstSteps(now).filter(w => w.at <= at(6, 30)).slice(0, 5);
   (mine.length ? mine : ['pepper', 'tomato', 'peas'].map(id => PLANT_BY_ID[id] && firstStep(PLANT_BY_ID[id], now)).filter(Boolean)).forEach(w => stops.push({ at: w.at, date: fmt(w.b.s),
     what: `${mine.length ? '<span aria-hidden="true">★</span> <span class="sr-only">Yours: </span>' : ''}${escq(w.p.name)}: ${stepName(w.p, w.b)}`, cls: mine.length ? 'mine' : '' }));
@@ -5042,7 +5140,7 @@ function renderRoad() {
 }
 function updatePrintNote() {
   if (calCat !== 'fav') document.body.classList.remove('print-plan');
-  const labels = { short: 'Plants to plant now and next', all: `All ${PLANTS.length} plants`, veg: 'Vegetables', flower: 'Flowers', herb: 'Herbs', fav: 'Your ★ starred plants', now: 'Plants open for planting now' };
+  const labels = { short: 'Plants to plant now and next', all: `All ${PLANTS.length} plants`, veg: 'Vegetables', flower: 'Flowers', herb: 'Herbs', fav: 'Your garden', now: 'Plants open for planting now' };
   document.getElementById('print-note').innerHTML =
     `${labels[calCat] || ''} · printed ${DAY_FMT.format(new Date())} · <span translate="no">The Wausau Grower</span>, a <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span> reader tool`;
 }
@@ -5065,7 +5163,7 @@ function ownUrl() {
   u.hash = '';
   return u.href;
 }
-// Share sends the view the reader is looking at, except "My plants": that list lives on their device, not the link's
+// Share sends the view the reader is looking at, except "My garden": that list lives on their device, not the link's
 function shareUrl() {
   const host = hostUrl();
   if (host) return host;
@@ -5085,7 +5183,7 @@ function platform() {
   return /Mac/.test(ua) ? 'mac' : 'other';
 }
 document.querySelectorAll('#bookmark-btn, .foot-actions [data-act="bookmark"]').forEach(btn => btn.addEventListener('click', (e) => {
-  const keep = 'your starred plants and notes will be waiting when you come back.';
+  const keep = 'your garden and notes will be waiting when you come back.';
   const msg = {
     ios: 'Tap the Share button, then “Add Bookmark” — or “Add to Home Screen” to keep The Wausau Grower one tap away.',
     android: 'Open your browser menu (⋮) and tap ☆ to bookmark — or “Add to Home screen” to keep The Wausau Grower one tap away.',
@@ -5130,7 +5228,7 @@ function buildICS(now = new Date()) {
   const y0 = now.getFullYear();
   const today = new Date(y0, now.getMonth(), now.getDate());
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const pageUrl = toolUrl();
+  const pageUrl = FAVS.size ? listUrl() : toolUrl();
   const at = (y, md, shift = 0) => new Date(y, md[0] - 1, md[1] + shift);
   const events = [];
   // every event alerts: 9 a.m. three days ahead (-P2DT15H from the all-day start), or 9 a.m. on the day for a
@@ -5146,7 +5244,8 @@ function buildICS(now = new Date()) {
   for (const p of PLANTS) {
     if (!FAVS.has(p.id)) continue;
     p.bars.forEach((b, bi) => {
-      if (b.t === 'h') return;
+      // harvests aren't reminders, and a reader who buys a plant isn't reminded to start its seed
+      if (b.t === 'h' || !myBars(p).includes(b)) return;
       const label = barLabel(p, b), lower = label.toLowerCase();
       const about = `${p.name}: ${lower} ${fmt(b.s)} – ${fmt(b.e)} in Wausau (zone 4b/5a). Tip: ${p.tip} — The Wausau Grower, a Wausau Pilot & Review reader tool.`;
       const start = at(y0, b.s), end = at(y0, b.e);
@@ -5170,7 +5269,7 @@ function buildICS(now = new Date()) {
   return { ics, n };
 }
 function downloadReminders(btn) {
-  if (!FAVS.size) { toast('Star a few plants first — then this builds a calendar file of their planting windows plus both frost dates.', 5500, btn); return; }
+  if (!FAVS.size) { toast('Add a few plants to your garden first (the ☆ on any guide card) — then this builds a calendar file of their planting windows plus both frost dates.', 5500, btn); return; }
   const { ics, n } = buildICS();
   try {
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
@@ -5800,8 +5899,8 @@ function renderWindows() {
   const el = document.getElementById('wx-windows');
   const now = new Date();
   const m = now.getMonth() + 1;
-  const row = (w, tail) => `<div class="task"><div class="dot" style="background:${BAR_TYPES[w.b.t].color}"></div>
-      <span><a class="linkish" href="#plant/${w.p.id}" tabindex="0" data-open="${w.p.id}">${FAVS.has(w.p.id) ? '<span aria-hidden="true">★</span> ' : ''}${w.p.name}</a> — ${stepName(w.p, w.b)} ${tail}</span>
+  const row = (w, tail, step) => `<div class="task"><div class="dot" style="background:${BAR_TYPES[w.b.t].color}"></div>
+      <span><a class="linkish" href="#plant/${w.p.id}" tabindex="0" data-open="${w.p.id}">${FAVS.has(w.p.id) ? '<span aria-hidden="true">★</span> ' : ''}${w.p.name}</a> — ${step || stepName(w.p, w.b)} ${tail}</span>
     </div>`;
   if (m < CAL_START || m > CAL_END) {
     // off-season: point at the first indoor starts of the coming spring
@@ -5825,14 +5924,16 @@ function renderWindows() {
     if (t >= s && t <= e2) open.push({ p, b, daysLeft: e2 - t });
     else if (s > t && s - t <= 30) soon.push({ p, b, inDays: s - t });
   }
-  if (!open.length && !soon.length) { el.innerHTML = ''; return; }
+  const harvest = harvestHTML(now, row);
+  if (!open.length && !soon.length) { el.innerHTML = harvest; return; }
   // six open windows (the reader's starred plants first, then closing soonest), with the rest a tap away in the
   // calendar's Open now view; four opening soon, with the rest shown in place
   open.sort((a, b2) => (FAVS.has(b2.p.id) - FAVS.has(a.p.id)) || a.daysLeft - b2.daysLeft);
   soon.sort((a, b2) => a.inDays - b2.inDays);
   const openPlants = new Set(open.map(w => w.p.id)).size;
   const soonShown = windowsAll ? soon : soon.slice(0, 4);
-  el.innerHTML = `<div class="task-list windows">
+  const lead = m >= 7 && m <= 9;
+  el.innerHTML = (lead ? harvest : '') + `<div class="task-list windows">
     <h3>Open now for planting</h3>` +
     (open.length
       ? open.slice(0, 6).map(w => row(w, `through ${w.daysLeft ? fmt(w.b.e) : '<span class="soon">today</span>'}${frostWait(w.b) ? ` · <span class="wait">wait: ${waitFor()}${w.daysLeft ? '' : lastDayDo()}</span>`
@@ -5842,6 +5943,37 @@ function renderWindows() {
     (soon.length ? '<h4>Opening in the next 30 days</h4>' +
       soonShown.map(w => row(w, `opens ${fmt(w.b.s)} <span class="in">· in ${plural(w.inDays, 'day')}</span>`)).join('')
       + (soon.length > soonShown.length ? `<div class="wmore"><button class="linkish" data-more-soon>Show ${soon.length - soonShown.length} more</button></div>` : '') : '') +
+    '</div>' + (lead ? '' : harvest);
+}
+// "Ready to pick": vegetables and herbs whose harvest windows are open, the reader's garden first and then the ones
+// ending soonest, with the reader's next harvests under them. June through October; nothing is claimed beyond the
+// harvest windows the calendar already draws.
+function harvestHTML(now, row) {
+  const m = now.getMonth() + 1;
+  if (m < 6 || m > 10) return '';
+  const t = dayIndex(m, now.getDate()), on = [], coming = [];
+  for (const p of PLANTS) {
+    if (p.cat === 'flower') continue;
+    for (const b of p.bars) {
+      if (b.t !== 'h') continue;
+      const s0 = dayIndex(b.s[0], b.s[1]), e0 = dayIndex(b.e[0], b.e[1]);
+      if (t >= s0 && t <= e0) on.push({ p, b, left: e0 - t });
+      else if (s0 > t && s0 - t <= 30 && FAVS.has(p.id)) coming.push({ p, b, inDays: s0 - t });
+    }
+  }
+  const mine = on.filter(w => FAVS.has(w.p.id));
+  // with a garden picked, the card is about it; with none, about what's in season, but only at the height of summer
+  const list = mine.length || coming.length ? mine : m >= 7 && m <= 9 ? on : [];
+  if (!list.length && !coming.length) return '';
+  list.sort((a, b2) => a.left - b2.left);
+  coming.sort((a, b2) => a.inDays - b2.inDays);
+  const word = w => (w.p.hLabel || 'harvest').toLowerCase();
+  return `<div class="task-list windows harvest">
+    <h3>Ready to pick</h3>` +
+    (list.length ? list.slice(0, 6).map(w => row(w, `through ${w.left ? fmt(w.b.e) : '<span class="soon">today</span>'}`, word(w))).join('')
+        + (list.length > 6 ? `<div class="wmore">and ${list.length - 6} more in the calendar</div>` : '')
+      : '<div class="task"><div class="dot" style="background:var(--baseline)"></div><span>Nothing in your garden is ready yet.</span></div>') +
+    (coming.length ? '<h4>Coming up in your garden</h4>' + coming.slice(0, 4).map(w => row(w, `from ${fmt(w.b.s)} <span class="in">· in ${plural(w.inDays, 'day')}</span>`, word(w))).join('') : '') +
     '</div>';
 }
 document.getElementById('wx-windows').addEventListener('click', (e) => {
