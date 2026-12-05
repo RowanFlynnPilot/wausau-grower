@@ -40,7 +40,7 @@ A single `CONFIG` object at the top of the second `<script>` block:
 - `prototype` — `false`: the tool has been in launch mode since October 4, 2026, so demo posts and prototype labels are off and any form without somewhere to send is hidden instead of faked. Set it to `true` to preview the prototype features.
 - `askSponsor`, `askEndpoint`, `askEmail` — the Ask a Gardener sponsor lockup and where questions go (see the deploy guide). Questions currently go by email to the Master Gardeners' Ask a Master Gardener inbox.
 
-See [docs/wordpress-embed.md](docs/wordpress-embed.md) for the block the newsroom pastes into WordPress, [docs/deploy.md](docs/deploy.md) for the full production checklist and [docs/pitch.md](docs/pitch.md) for the concept proposal.
+On the newsroom's own site the WordPress block tells the tool the page's address (`CONFIG.hosts` lists the sites it believes), and from then on Share, a shared garden list and the reminders carry that page's address, while a shared plant guide shows its own preview picture and lands on the Garden page (`CONFIG.home`). See [docs/wordpress-embed.md](docs/wordpress-embed.md) for the block the newsroom pastes into WordPress, [docs/deploy.md](docs/deploy.md) for the full production checklist and [docs/pitch.md](docs/pitch.md) for the concept proposal.
 
 ## Testing
 

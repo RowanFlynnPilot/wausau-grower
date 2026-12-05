@@ -27,6 +27,8 @@ Paste this into a **Custom HTML** block, exactly as it is:
     // the tool reports its height, so the frame is always as tall as its content
     if (e.data.type === 'wpr-embed-height') {
       f.style.height = e.data.height + 'px';
+      // tell the tool this page's address, so the links it hands out are this page's
+      e.source.postMessage({ type: 'wpr-embed-host', id: 'wausau-grower', url: location.origin + location.pathname }, origin);
       // the tool is up: the plain link under it is only for when it isn't
       var link = document.getElementById('wausau-grower-link');
       if (link) link.style.display = 'none';
@@ -72,10 +74,11 @@ Use the block once per page.
 
 If the tool shows at a fixed height with its own scrollbar, the `<script>` part of the block was removed when the page was saved. WordPress only keeps scripts for users allowed to post unfiltered HTML (editors and administrators on most sites).
 
-**About this version of the block (December 5, 2026).** WPR's site uses a caching plugin (LiteSpeed) that holds a frame back until the reader scrolls to it. The first block worked for plain visits, but a link that named a view (`/garden/#weather`) opened on the Planting Calendar, because the plugin put the plain address back. This block asks the plugin to leave the frame alone (`data-no-lazy="1"`), copes if it doesn't, only listens to messages from the tool's own address, and shows a plain link under the frame until the tool has loaded. Replacing the old block with this one is a paste-over; nothing else on the page changes.
+**About this version of the block (December 5, 2026).** WPR's site uses a caching plugin (LiteSpeed) that holds a frame back until the reader scrolls to it. The first block worked for plain visits, but a link that named a view (`/garden/#weather`) opened on the Planting Calendar, because the plugin put the plain address back. This block asks the plugin to leave the frame alone (`data-no-lazy="1"`), copes if it doesn't, only listens to messages from the tool's own address, and shows a plain link under the frame until the tool has loaded. It also tells the tool the page's address, which is what lets shared links come back to WPR's site. Replacing the old block with this one is a paste-over; nothing else on the page changes.
 
 ## What readers get from an embed
 
 - The tool matches the article: WPR's flag and the tool's own masthead step aside, and it stays in its light theme.
 - Starred plants and notes are kept on the reader's device and follow them across the WPR pages that carry the tool.
-- "Print my calendar" and a plant guide's Share link open the tool's own address (`rowanflynnpilot.github.io`), because a frame can't print itself and each guide has its own preview picture there.
+- Links the tool hands out belong to the page it's on: Share, a shared garden list, and the reminders all carry that page's address, and open it on the same view. A plant guide's Share link shows the plant's own preview picture and lands on the Garden page with that guide open.
+- "Print my calendar" opens the tool's own address (`rowanflynnpilot.github.io`), because a frame can't print itself.

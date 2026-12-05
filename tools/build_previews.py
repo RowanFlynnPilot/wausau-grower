@@ -18,6 +18,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_BASE = "https://rowanflynnpilot.github.io/wausau-grower/"
+# The newsroom's Garden page. A guide shared from that page carries ?to=garden, and its preview page forwards there
+# (CONFIG.home in index.html), so the link shows the plant's picture and lands the reader on the newsroom's site.
+HOME = "https://wausaupilotandreview.com/garden/"
 
 # one guide's preview: the drawing on the left, framed close (its sky and ground run to the edges), the plant and its
 # Wausau planting windows on the right, and WPR's seal at the foot. In the tool's own light colours and type. Long
@@ -132,7 +135,7 @@ def plant_page(base, d):
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{esc(d['alt'])}">
 <meta name="twitter:card" content="summary_large_image">
-<script>location.replace({json.dumps(target)}.replace('#', location.search + '#'));</script>
+<script>location.replace(/[?&]to=garden(&|$)/.test(location.search) ? {json.dumps(HOME + '#plant/' + d['id'])} : {json.dumps(target)}.replace('#', location.search + '#'));</script>
 <style>body {{ font: 17px/1.5 system-ui, sans-serif; margin: 48px 24px; color: #111; }} a {{ color: #2b655d; font-weight: 600; }}</style>
 </head>
 <body>

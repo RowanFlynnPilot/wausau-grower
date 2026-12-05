@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A drawing of onions (sets), beside its Wausau planting dates: Plant sets Apr 25 – May 15; Harvest Aug 1 – Sep 15">
 <meta name="twitter:card" content="summary_large_image">
-<script>location.replace("../#plant/onion".replace('#', location.search + '#'));</script>
+<script>location.replace(/[?&]to=garden(&|$)/.test(location.search) ? "https://wausaupilotandreview.com/garden/#plant/onion" : "../#plant/onion".replace('#', location.search + '#'));</script>
 <style>body { font: 17px/1.5 system-ui, sans-serif; margin: 48px 24px; color: #111; } a { color: #2b655d; font-weight: 600; }</style>
 </head>
 <body>

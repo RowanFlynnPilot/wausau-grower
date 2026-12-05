@@ -3816,7 +3816,24 @@ def test_wordpress_block(s, browser, base):
     s.check(got["src"] == base + "/index.html?calendar=herbs#weather" and got["tab"] == "weather" and got["cat"] == "herb" and 0 <= got["gap"] <= 1 and not errors,
             f"wordpress block: the frame is as tall as the tool and opens on the view the page's address names ({got}, {errors[:2]})")
     s.check(page.evaluate("getComputedStyle(document.getElementById('wausau-grower-link')).display") == "none", "wordpress block: the plain link under the frame goes away once the tool is up")
+    # v1.85: the block tells the tool the page's address. Only the newsroom's site is believed; once it is, the links
+    # the tool hands out are that page's (this test server stands in for it).
+    frame.evaluate("() => { FAVS.add('tomato'); FAVS.add('garlic'); }")
+    before = frame.evaluate("[HOST_PAGE, listUrl(), plantShareUrl('tomato')]")
+    s.check(before == [None, base + "/index.html?plants=tomato,garlic#guides", base + "/plant/tomato.html"],
+            f"host address: a site that isn't the newsroom's is not believed ({before})")
+    frame.evaluate("() => { CONFIG.hosts.push(location.origin); }")
+    frame.click("#tab-guides")
+    frame.wait_for_function("() => HOST_PAGE !== null")
+    home = base + "/garden-page/"
+    told = frame.evaluate("[HOST_PAGE, listUrl(), plantShareUrl('tomato'), shareUrl(), toolUrl(), buildICS().ics.includes(listUrl())]")
+    s.check(told == [home, home + "?plants=tomato,garlic#guides", base + "/plant/tomato.html?to=garden", home + "?calendar=herbs#guides", home, True],
+            f"host address: told its page, the tool shares that page's address, on the same view ({told})")
     ctx.close()
+    # a guide shared from the newsroom's page: its preview page forwards to the Garden page, and only there
+    plant = (ROOT / "plant" / "tomato.html").read_text(encoding="utf-8")
+    s.check('/[?&]to=garden(&|$)/.test(location.search) ? "https://wausaupilotandreview.com/garden/#plant/tomato" : "../#plant/tomato"' in plant,
+            "host address: a guide's preview page forwards to the Garden page when the link asks, and nowhere else")
     # WPR's caching plugin (LiteSpeed) parks the address in data-src and loads it when the reader scrolls there: the
     # block still opens the view the page names, and the plugin's late swap carries the same address (v1.82)
     ctx = browser.new_context(timezone_id=TZ, viewport={"width": 1100, "height": 900})

@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A drawing of tomato, beside its Wausau planting dates: Start seeds indoors Apr 10 – Apr 25; Transplant / plant out May 25 – Jun 10; Harvest Jul 25 – Sep 30">
 <meta name="twitter:card" content="summary_large_image">
-<script>location.replace("../#plant/tomato".replace('#', location.search + '#'));</script>
+<script>location.replace(/[?&]to=garden(&|$)/.test(location.search) ? "https://wausaupilotandreview.com/garden/#plant/tomato" : "../#plant/tomato".replace('#', location.search + '#'));</script>
 <style>body { font: 17px/1.5 system-ui, sans-serif; margin: 48px 24px; color: #111; } a { color: #2b655d; font-weight: 600; }</style>
 </head>
 <body>

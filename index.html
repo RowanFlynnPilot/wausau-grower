@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- The Wausau Grower v1.84 — a reader tool for Wausau Pilot & Review -->
+<!-- The Wausau Grower v1.85 — a reader tool for Wausau Pilot & Review -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1825,7 +1825,7 @@
       <div class="fb-tag">Where Locals Look First For News · <a href="https://wausaupilotandreview.com" target="_blank" rel="noopener">wausaupilotandreview.com</a></div>
     </div>
   </div>
-  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.84</span>
+  <span id="foot-about"><span translate="no">The Wausau Grower</span> is a prototype reader tool concept for <span translate="no">Wausau <span class="nw">Pilot &amp; Review</span></span>.</span> Frost dates and zone data: USDA 2023 Plant Hardiness Zone Map and NOAA 1991–2020 climate normals. Planting dates: each checked against at least two Extension sources. Plant list expanded with suggestions from the North Central Wisconsin Master Gardeners Association. Forecast data: National Weather Service (<span translate="no">api.weather.gov</span>). Not affiliated with or endorsed by the National Weather Service, NOAA, the USDA, UW–Madison Extension, or the other sources cited. Growing guidance is general — your yard’s microclimate may vary by a week or more. <span class="web-only"><a href="sources.html" target="_blank" rel="noopener">Sources &amp; methodology <span aria-hidden="true">→</span></a> <span class="bm-tip">Tip: bookmark this page (Ctrl+D / ⌘D) — your starred plants and notes will be here when you get back.</span></span> <span class="ver" translate="no">The Wausau Grower v1.85</span>
 </footer>
 
 <div id="tip"></div>
@@ -1859,6 +1859,12 @@ const CONFIG = {
   // the masthead slot (sales: weber.chris@wausaupilotandreview.com). Off while the
   // slot is being shopped privately; true once the tool is public.
   sponsorUpsell: false,
+  // The newsroom's own site. A page there that carries the tool tells it the page's address (the WordPress block's
+  // "wpr-embed-host" message), and from then on the links the tool hands out are that page's, so a shared list or
+  // guide brings readers to the newsroom rather than to the tool's own address. Other sites are not believed.
+  hosts: ['https://wausaupilotandreview.com', 'https://www.wausaupilotandreview.com'],
+  // where a shared plant guide lands when it was shared from the newsroom's site (the plant/ pages forward there)
+  home: 'https://wausaupilotandreview.com/garden/',
   // ---- Ask a Gardener ----
   // The organization that answers questions and sponsors the tab. null = open
   // slot (upsell card when sponsorUpsell is true). Tagline splits at the em dash.
@@ -4934,7 +4940,7 @@ document.getElementById('guide-filters').addEventListener('click', (e) => {
   filterGuides();
 });
 // a starred list as a link: the tool's own address with ?plants=…, opening on the guides
-const listUrl = () => { const u = new URL(ownUrl()); u.searchParams.set('plants', PLANTS.filter(x => FAVS.has(x.id)).map(x => x.id).join(',')); u.hash = 'guides'; return u.href.replace(/%2C/gi, ','); };
+const listUrl = () => { const u = new URL(HOST_PAGE || ownUrl()); u.searchParams.set('plants', PLANTS.filter(x => FAVS.has(x.id)).map(x => x.id).join(',')); u.hash = 'guides'; return u.href.replace(/%2C/gi, ','); };
 function shareMyList(anchor) {
   const names = PLANTS.filter(x => FAVS.has(x.id)).map(x => x.name);
   shareLink({ title: 'My garden — The Wausau Grower', text: `My garden list: ${listJoin(names.length > 6 ? [...names.slice(0, 6), `${names.length - 6} more`] : names)}.`, url: listUrl() },
@@ -5168,7 +5174,18 @@ document.querySelectorAll('#print-btn, .foot-actions [data-act="print"]').forEac
 // ---------- sharing ----------
 // Embedded, share the host article when the browser tells us its address (most
 // referrer policies trim it to the bare origin); otherwise share this tool's own URL.
+// The host page's address, once the page has told us (v1.85). Only the newsroom's own site is believed, only from the
+// window we sit in, and only an address on the site that sent it. A page that says so also passes its own ?query and
+// #hash into the frame (the same block does both), so a link to that page can carry a view, a list or a guide.
+let HOST_PAGE = null;
+window.addEventListener('message', (e) => {
+  if (!EMBEDDED || e.source !== window.parent || !CONFIG.hosts.includes(e.origin)) return;
+  const d = e.data;
+  if (!d || d.type !== 'wpr-embed-host' || d.id !== 'wausau-grower' || typeof d.url !== 'string') return;
+  try { const u = new URL(d.url); if (u.origin === e.origin) HOST_PAGE = u.origin + u.pathname; } catch (err) {}
+});
 function hostUrl() {
+  if (HOST_PAGE) return HOST_PAGE;
   if (EMBEDDED && document.referrer) {
     try { const u = new URL(document.referrer); if (u.pathname.length > 1 || u.search) return u.href; } catch (e) {}
   }
@@ -5183,15 +5200,18 @@ function ownUrl() {
 }
 // Share sends the view the reader is looking at, except "My garden": that list lives on their device, not the link's
 function shareUrl() {
-  const host = hostUrl();
-  if (host) return host;
   const u = new URL(location.href);
   ['calendar', 'guides'].forEach(k => { if (SLUG_CAT.get((u.searchParams.get(k) || '').trim().toLowerCase()) === 'fav') u.searchParams.delete(k); });
-  return u.href;
+  // on the newsroom's page: that page, on the view the reader is looking at
+  if (HOST_PAGE) { const view = new URLSearchParams(); STATE_KEYS.forEach(k => { if (u.searchParams.has(k)) view.set(k, u.searchParams.get(k)); });
+    return HOST_PAGE + (view.toString() ? '?' + view.toString().replace(/%2C/gi, ',') : '') + u.hash; }
+  const host = hostUrl();
+  return host || u.href;
 }
 // a guide's link: its own preview page when those are published beside the tool (CONFIG.plantPages), which forwards to
 // the guide; otherwise the guide's #plant/ link
-const plantShareUrl = id => CONFIG.plantPages ? new URL(`plant/${id}.html`, ownUrl()).href : ownUrl() + '#plant/' + id;
+// (shared from the newsroom's site, the preview page is asked to forward there: ?to=garden)
+const plantShareUrl = id => CONFIG.plantPages ? new URL(`plant/${id}.html`, ownUrl()).href + (HOST_PAGE ? '?to=garden' : '') : (HOST_PAGE || ownUrl()) + '#plant/' + id;
 // what reminders and submissions point back to: the article, or this tool with no view state
 const toolUrl = () => (hostUrl() || ownUrl()).split('#')[0];
 function platform() {
